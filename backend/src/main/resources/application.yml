@@ -1,0 +1,51 @@
+server:
+  port: ${PORT:8082}
+
+spring:
+  application:
+    name: chicken-road-backend
+  config:
+    import: optional:file:.env[.properties]
+  data:
+    mongodb:
+      uri: ${SPRING_DATA_MONGODB_URI:${MONGODB_URI:}}
+      auto-index-creation: true
+  jackson:
+    default-property-inclusion: non_null
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+
+chicken-road:
+  rtp: 0.98
+  min-bet: 10.00
+  max-bet: 10000.00
+  max-win: 1000000.00
+  demo-starting-balance: 10000.00
+  currency: INR
+  history-limit: 50
+  allow-demo-mode: ${CHICKEN_ALLOW_DEMO:true}
+  admin-key: ${CHICKEN_ADMIN_KEY:dev-admin-key}
+  session-secret: ${CHICKEN_SESSION_SECRET:}
+  game-url: ${CHICKEN_GAME_URL:http://localhost:5174}
+  operator:
+    wallet-timeout-ms: ${CHICKEN_WALLET_TIMEOUT_MS:5000}
+    launch-code-ttl-seconds: 120
+    session-ttl-hours: 12
+    mock:
+      enabled: ${CHICKEN_MOCK_OPERATOR_ENABLED:true}
+      base-url: ${CHICKEN_MOCK_BASE_URL:http://localhost:${PORT:8082}}
+  operations:
+    api-url: ${OPERATIONS_API_URL:https://operations.dpbossking.com}
+    internal-service-key: ${INTERNAL_SERVICE_KEY:}
+    default-gid: ${OPERATIONS_DEFAULT_GID:}
+    wallet-timeout-ms: ${CHICKEN_WALLET_TIMEOUT_MS:5000}
+  allowed-origins:
+    - http://localhost:*
+    - http://127.0.0.1:*
+    - http://192.168.*:*
+    - http://10.*:*
+    - http://172.16.*:*

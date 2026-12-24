@@ -1,0 +1,19 @@
+services:
+  chicken-backend:
+    build: ./backend
+    env_file: ./backend/.env
+    environment:
+      PORT: 8082
+      CHICKEN_ALLOW_DEMO: ${CHICKEN_ALLOW_DEMO:-false}
+      CHICKEN_MOCK_OPERATOR_ENABLED: ${CHICKEN_MOCK_OPERATOR_ENABLED:-false}
+    ports:
+      - "8082:8082"
+    restart: unless-stopped
+
+  chicken-frontend:
+    build: ./frontend
+    depends_on:
+      - chicken-backend
+    ports:
+      - "5174:80"
+    restart: unless-stopped

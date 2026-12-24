@@ -1,0 +1,372 @@
+import { useEffect, useRef, useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
+import { useGameStore } from '../store/useGameStore';
+import { CarSvg, RoadBarricade } from './CarSvg';
+import { ChickenSprite } from './ChickenSprite';
+
+function useBoardMetrics() {
+  const getMetrics = () => {
+    const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    if (w <= 480) {
+      return { laneWidth: 88, startWidth: 84, finishWidth: 128, isCompact: true };
+    }
+    if (w <= 768) {
+      return { laneWidth: 122, startWidth: 118, finishWidth: 164, isCompact: false };
+    }
+    return { laneWidth: 166, startWidth: 164, finishWidth: 220, isCompact: false };
+  };
+
+  const [metrics, setMetrics] = useState(getMetrics);
+
+  useEffect(() => {
+    const onResize = () => setMetrics(getMetrics());
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, []);
+
+  return metrics;
+}
+
+function formatMult(val: number): string {
+  if (val >= 10000) return `${Math.round(val).toLocaleString('en-IN')}x`;
+  if (val >= 1000) return `${val.toFixed(1)}x`;
+  return `${val.toFixed(2)}x`;
+}
+
+export function GameBoard() {
+  const { config, theme, selectedDifficulty, currentRound, hopping, banner, step, busy } = useGameStore();
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const { laneWidth: LANE_WIDTH, startWidth: START_WIDTH, finishWidth: FINISH_WIDTH } = useBoardMetrics();
+
+  const isHighway = theme === 'highway';
+  const activeDiff = config?.difficulties.find(
+    (d) => d.id === (currentRound?.difficulty ?? selectedDifficulty),
+  );
+
+  const multipliers = currentRound?.multipliers ?? activeDiff?.multipliers ?? [];
+  const totalLanes = multipliers.length;
+  const isActive = currentRound?.status === 'IN_PROGRESS';
+  const isBusted = currentRound?.status === 'BUSTED';
+  const isWonEgg = currentRound?.status === 'WON_EGG';
+  const isCashedOut = currentRound?.status === 'CASHED_OUT';
+  const currentStep = currentRound?.currentStep ?? 0;
+  const bustLane = currentRound?.bustLane;
+  const trapMap = currentRound?.trapMap;
+
+  const chickenSlot = isBusted && bustLane != null ? bustLane + 1 : isWonEgg ? totalLanes : currentStep;
+
+  const chickenLeftPx =
+    chickenSlot === 0
+      ? START_WIDTH / 2
+      : START_WIDTH + (chickenSlot - 0.5) * LANE_WIDTH;
+
+  const chickenMood = isBusted
+    ? 'roasted'
+    : isWonEgg || isCashedOut
+      ? 'win'
+      : hopping
+        ? 'hopping'
+        : 'idle';
+
+  // Auto-scroll smoothly so chicken stays near the left edge (showing ~3 upcoming lanes on phone!)
+  useEffect(() => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const anchor = el.clientWidth <= 480 ? 0.22 : 0.28;
+    const target = Math.max(0, chickenLeftPx - el.clientWidth * anchor);
+    el.scrollTo({ left: target, behavior: 'smooth' });
+  }, [chickenLeftPx, currentRound?.roundId, selectedDifficulty, theme, LANE_WIDTH]);
+
+  const scrollBy = (delta: number) => {
+    scrollerRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+  };
+
+  return (
+    <section
+      className={`board-shell theme-${theme} ${isBusted && isHighway ? 'board-shake' : ''}`}
+      aria-label="Chicken Road game board"
+    >
+      {/* Mini progress bar pinned cleanly at top edge */}
+      <div className="top-progress-track" aria-hidden="true">
+        <div
+          className="top-progress-fill"
+          style={{ width: `${totalLanes > 0 ? Math.min(100, (currentStep / totalLanes) * 100) : 0}%` }}
+        />
+      </div>
+
+      {/* Camera peek controls */}
+      <button
+        type="button"
+        className="cam-btn cam-left"
+        onClick={() => scrollBy(-LANE_WIDTH * 2)}
+        title="Scroll left"
+      >
+        <ChevronLeft size={20} />
+      </button>
+      <button
+        type="button"
+        className="cam-btn cam-right"
+        onClick={() => scrollBy(LANE_WIDTH * 2)}
+        title="Scroll right"
+      >
+        <ChevronRight size={20} />
+      </button>
+
+      {/* Outcome Banner */}
+      {banner && (
+        <div className={`result-banner result-${banner.kind}`} role="status">
+          <strong>{banner.title}</strong>
+          <span>{banner.subtitle}</span>
+        </div>
+      )}
+
+      <div className="board-scroller" ref={scrollerRef}>
+        <div
+          className="corridor"
+          style={{ width: `${START_WIDTH + totalLanes * LANE_WIDTH + FINISH_WIDTH}px` }}
+        >
+          {/* Start Zone */}
+          <div className="start-pad" style={{ width: `${START_WIDTH}px` }}>
+            {isHighway ? (
+              <div className="grass-decor" aria-hidden="true">
+                <div className="cartoon-tree tree-a" />
+                <div className="cartoon-tree tree-b" />
+                <div className="sidewalk-strip" />
+              </div>
+            ) : (
+              <div className="dungeon-start-wall" aria-hidden="true">
+                <div className="start-pillar" />
+                <div className="dungeon-arch-start" />
+              </div>
+            )}
+          </div>
+
+          {/* Crossing Lanes */}
+          {multipliers.map((mult, idx) => {
+            const laneNumber = idx + 1;
+            const isPastCleared = laneNumber < currentStep;
+            const isCurrentActive = laneNumber === currentStep && (isActive || isCashedOut || isWonEgg);
+            const isNext = isActive && idx === currentStep;
+            const isBustHere = isBusted && bustLane === idx;
+            const isRevealedTrap = Boolean(trapMap?.[idx]);
+            const isRevealedSafe = trapMap != null && !trapMap[idx];
+            const carVariant = (idx % 5) as 0 | 1 | 2 | 3 | 4;
+            const trafficDuration = 2.6 + ((idx * 37) % 5) * 0.45;
+            const trafficDelay = -(((idx * 1.37) + 0.4) % trafficDuration);
+            const showParkedBehindBarrier = idx % 2 === 1;
+
+            const stateClass = isBustHere
+              ? 'lane-bust'
+              : isCurrentActive
+                ? 'lane-current'
+                : isPastCleared
+                  ? 'lane-passed'
+                  : isNext
+                    ? 'lane-next'
+                    : isRevealedTrap
+                      ? 'lane-revealed-trap'
+                      : isRevealedSafe
+                        ? 'lane-revealed-safe'
+                        : 'lane-idle';
+
+            return (
+              <div
+                key={idx}
+                className={`lane ${stateClass}`}
+                style={{ width: `${LANE_WIDTH}px` }}
+                onClick={() => {
+                  if (isNext && !busy) {
+                    void step();
+                  }
+                }}
+                role={isNext ? 'button' : undefined}
+                tabIndex={isNext ? 0 : undefined}
+                title={isNext ? `Cross to lane ${laneNumber} (${formatMult(mult)})` : undefined}
+              >
+                {/* Ceiling spotlight beam on the current lane where the chicken stands */}
+                {(isCurrentActive || isBustHere) && !isHighway && (
+                  <div className={`spotlight-beam ${isBustHere ? 'beam-bust' : ''}`} aria-hidden="true" />
+                )}
+
+                {/* Dungeon theme: Top 3D coin/medallion + tall vaulted iron furnace arch */}
+                {!isHighway && (
+                  <>
+                    <div className="medallion-wrap">
+                      {isPastCleared ? (
+                        <div className="golden-chicken-coin" title={`Cleared ${formatMult(mult)}`}>
+                          <div className="coin-inner">
+                            <svg viewBox="0 0 64 64" className="coin-chicken-icon" aria-hidden="true">
+                              <path
+                                d="M18 42 C14 31 21 20 31 19 C38 18 44 21 47 26 L55 30 L47 34 C46 43 38 48 28 48 C22 48 19 46 18 42 Z"
+                                fill="#a16207"
+                                opacity="0.88"
+                              />
+                              <circle cx="38" cy="27" r="3" fill="#fef08a" />
+                              <path d="M27 19 C25 13 31 12 33 16 C35 12 40 13 39 18" stroke="#a16207" strokeWidth="3.5" fill="none" strokeLinecap="round" />
+                            </svg>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="mult-medallion">
+                          <div className="medallion-inner">
+                            <span className="medallion-text">{formatMult(mult)}</span>
+                          </div>
+                          {isNext && <span className="next-ring" aria-hidden="true" />}
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Tall Vaulted Iron Furnace Gate */}
+                    <div className="furnace-arch" aria-hidden="true">
+                      <div className="arch-frame">
+                        <div className="arch-bars">
+                          <span /><span /><span /><span /><span />
+                        </div>
+                        <div className="arch-crossbar" />
+                        <div className="arch-glow" />
+                      </div>
+                    </div>
+
+                    {/* Roaring Fire Eruption */}
+                    {(isBustHere || isRevealedTrap) && (
+                      <div className={`fire-eruption ${isBustHere ? 'fire-live' : 'fire-hint'}`} aria-hidden="true">
+                        <div className="flame-layer f-red" />
+                        <div className="flame-layer f-orange" />
+                        <div className="flame-layer f-yellow" />
+                        {isBustHere && (
+                          <div className="embers">
+                            <i /><i /><i /><i /><i />
+                          </div>
+                        )}
+                      </div>
+                    )}
+                  </>
+                )}
+
+                {/* Highway theme (Chicken Road 2): Continuous moving traffic + barricade on crossed lanes! */}
+                {isHighway && (
+                  <>
+                    {/* Full-lane clipped traffic road stream */}
+                    <div className="highway-traffic-track" aria-hidden="true">
+                      {/* Continuous moving oncoming cars on uncrossed lanes (not busted, not crossed) */}
+                      {!isPastCleared && !isCurrentActive && !isBustHere && (
+                        <div
+                          className={`car-runner ${isRevealedTrap ? 'car-runner-trap' : ''}`}
+                          style={{
+                            animationDuration: `${trafficDuration.toFixed(2)}s`,
+                            animationDelay: `${trafficDelay.toFixed(2)}s`,
+                          }}
+                        >
+                          <CarSvg variant={carVariant} />
+                        </div>
+                      )}
+
+                      {/* Busted lane: tire skid marks + car slams directly onto chicken + impact flash! */}
+                      {isBustHere && (
+                        <>
+                          <div className="skid-marks">
+                            <span className="skid s-l" />
+                            <span className="skid s-r" />
+                          </div>
+                          <div className="car-slam-hit">
+                            <CarSvg variant={carVariant} crashing />
+                          </div>
+                          <div className="crash-impact-ring" />
+                        </>
+                      )}
+
+                      {/* Crossed safe lane: oncoming traffic halts safely ABOVE the dropped barricade */}
+                      {(isPastCleared || isCurrentActive) && showParkedBehindBarrier && (
+                        <div className="car-stopped-behind">
+                          <CarSvg variant={carVariant} />
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Dropped 3D yellow/black road barricade on every crossed safe lane! */}
+                    {(isPastCleared || isCurrentActive) && !isBustHere && (
+                      <RoadBarricade />
+                    )}
+
+                    {/* Multiplier manhole cover */}
+                    <div className="manhole-wrap">
+                      {isPastCleared ? (
+                        <div className="golden-chicken-coin manhole-coin">
+                          <div className="coin-inner">
+                            <span className="coin-check">✓</span>
+                          </div>
+                        </div>
+                      ) : isCurrentActive ? (
+                        <div className="highway-current-tag">
+                          <span>{formatMult(mult)}</span>
+                        </div>
+                      ) : (
+                        <div className="manhole-badge">
+                          <span className="manhole-text">{formatMult(mult)}</span>
+                          {isNext && <span className="next-ring" aria-hidden="true" />}
+                        </div>
+                      )}
+                    </div>
+                  </>
+                )}
+
+                {/* Dashed lane separator */}
+                <div className="lane-divider" aria-hidden="true" />
+              </div>
+            );
+          })}
+
+          {/* Finish Gate: Golden Egg Shrine */}
+          <div className={`finish-gate ${isWonEgg ? 'finish-won' : ''}`} style={{ width: `${FINISH_WIDTH}px` }}>
+            {isHighway && (
+              <div className="finish-grass" aria-hidden="true">
+                <div className="checkered-strip" />
+                <div className="cartoon-tree tree-finish-a" />
+                <div className="cartoon-tree tree-finish-b" />
+              </div>
+            )}
+
+            <div className="egg-shrine">
+              <div className="egg-spotlight" aria-hidden="true" />
+              <div className="egg-holder">
+                <svg className="golden-egg" viewBox="0 0 96 122" aria-label="Golden Egg">
+                  <defs>
+                    <radialGradient id="goldEggGrad" cx="34%" cy="28%" r="70%">
+                      <stop offset="0%" stopColor="#fefce8" />
+                      <stop offset="30%" stopColor="#fde047" />
+                      <stop offset="68%" stopColor="#f59e0b" />
+                      <stop offset="100%" stopColor="#b45309" />
+                    </radialGradient>
+                  </defs>
+                  <path
+                    d="M48 8 C24 8 10 46 10 74 C10 98 26 114 48 114 C70 114 86 98 86 74 C86 46 72 8 48 8 Z"
+                    fill="url(#goldEggGrad)"
+                    stroke="#713f12"
+                    strokeWidth="4.5"
+                  />
+                  <ellipse cx="34" cy="40" rx="9" ry="18" fill="#ffffff" opacity="0.58" transform="rotate(-18 34 40)" />
+                  <circle cx="57" cy="28" r="4" fill="#fef9c3" opacity="0.9" />
+                </svg>
+                <span className="egg-mult-overlay">
+                  {multipliers.length > 0 ? formatMult(multipliers[multipliers.length - 1]) : '—'}
+                </span>
+              </div>
+              <div className="egg-pedestal-base" aria-hidden="true" />
+            </div>
+          </div>
+
+          {/* Solid walkway floor ledge (Dungeon) */}
+          {!isHighway && <div className="dungeon-floor" aria-hidden="true" />}
+
+          {/* Animated Hero Chicken */}
+          <div
+            className="chicken-track"
+            style={{ transform: `translateX(${chickenLeftPx}px)` }}
+          >
+            <ChickenSprite mood={chickenMood} theme={theme} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
