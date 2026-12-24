@@ -2348,13 +2348,20 @@ select {
 @media (max-width: 520px) {
   .app-shell {
     min-height: 100dvh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+  .main-stage {
+    min-height: 0;
+    overflow: hidden;
   }
   /* Clean symmetrical 2-row compact header for phones (zero overflow even at 309px!) */
   .top-bar {
     flex-direction: column;
     align-items: stretch;
-    padding: 6px 8px;
-    gap: 6px;
+    padding: 4px 8px;
+    gap: 4px;
+    flex-shrink: 0;
   }
   .top-row-main {
     width: 100%;
@@ -2459,14 +2466,23 @@ select {
   .cam-left { left: 4px; }
   .cam-right { right: 4px; }
 
-  /* 3.5-4 lanes comfortably visible on 320px-412px phones! */
+  /* Fill all remaining vertical space down to the control deck on phones! */
   .board-shell {
-    flex: 1 1 auto;
-    min-height: 265px;
-    max-height: 310px;
+    flex: 1 1 0;
+    min-height: 180px;
+    border-bottom-width: 2px;
+  }
+  .board-scroller {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .board-scroller::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
   }
   .corridor {
-    min-height: 265px;
+    min-height: 100%;
   }
   .dungeon-floor {
     height: 32px;
@@ -2488,7 +2504,7 @@ select {
     right: 4px;
   }
   .medallion-wrap {
-    margin-top: 52px;
+    margin-top: clamp(52px, 10vh, 84px);
   }
   .mult-medallion,
   .golden-chicken-coin {
@@ -2658,12 +2674,16 @@ select {
 
   /* Compact thumb-friendly bottom console */
   .control-console {
-    padding: 8px 8px 10px;
+    flex-shrink: 0;
+    padding: 4px 6px 6px;
   }
   .console-inner {
-    padding: 10px;
+    padding: 8px;
     border-radius: 14px;
-    gap: 8px;
+    gap: 6px;
+  }
+  .console-bet {
+    gap: 5px;
   }
   .bet-stepper-row {
     grid-template-columns: 42px 1fr 42px;
@@ -2671,24 +2691,30 @@ select {
   }
   .mini-cap,
   .bet-value-box {
-    height: 32px;
+    height: 30px;
   }
   .bet-value-box input {
-    font-size: 0.92rem;
+    font-size: 0.9rem;
+  }
+  .chip-strip {
+    gap: 5px;
   }
   .chip-pill {
-    height: 25px;
+    height: 24px;
     font-size: 0.7rem;
+  }
+  .console-diff {
+    gap: 4px;
   }
   .diff-head-row {
     font-size: 0.7rem;
   }
   .diff-segmented {
-    padding: 3px;
+    padding: 2px;
     gap: 2px;
   }
   .seg-btn {
-    height: 32px;
+    height: 30px;
     font-size: 0.72rem;
     padding: 0 3px;
   }
@@ -2696,18 +2722,31 @@ select {
     gap: 8px;
   }
   .arcade-btn {
-    height: 54px;
+    height: 48px;
     border-radius: 11px;
   }
   .arcade-main {
-    font-size: 1.05rem;
+    font-size: 1.02rem;
   }
   .arcade-sub {
-    font-size: 0.72rem;
+    font-size: 0.7rem;
   }
 }
 
-@media (max-width: 360px) {
+@media (max-width: 520px) and (max-height: 460px) {
+  .app-shell {
+    height: auto;
+    overflow-y: auto;
+  }
+  .main-stage {
+    overflow: visible;
+  }
+  .board-shell {
+    min-height: 240px;
+  }
+}
+
+@media (max-width: 380px) {
   .theme-switch .ts-label {
     display: none;
   }
@@ -2716,5 +2755,55 @@ select {
   }
   .brand-logo {
     font-size: 0.96rem;
+  }
+  .theme-highway .start-pad {
+    border-right-width: 10px;
+  }
+  .sidewalk-strip {
+    width: 16px;
+  }
+  .cartoon-tree {
+    width: 34px;
+    height: 34px;
+  }
+  .tree-a { top: 20px; left: 6px; }
+  .tree-b { bottom: 20px; left: 6px; width: 32px; height: 32px; }
+  .chicken-sprite {
+    width: 78px;
+    height: 78px;
+  }
+  .chicken-shadow {
+    width: 46px;
+    height: 9px;
+  }
+  .manhole-badge,
+  .manhole-coin {
+    width: 56px;
+    height: 56px;
+    border-width: 3px;
+  }
+  .manhole-text {
+    font-size: 0.76rem;
+  }
+  .coin-check {
+    font-size: 1.5rem;
+  }
+  .mult-medallion,
+  .golden-chicken-coin {
+    width: 58px;
+    height: 58px;
+  }
+  .medallion-text {
+    font-size: 0.74rem;
+  }
+  .furnace-arch {
+    width: 54px;
+    height: 68px;
+  }
+  .highway-car {
+    width: 50px;
+  }
+  .road-barricade {
+    width: 66px;
   }
 }

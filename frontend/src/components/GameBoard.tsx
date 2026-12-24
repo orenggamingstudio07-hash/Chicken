@@ -7,6 +7,9 @@ import { ChickenSprite } from './ChickenSprite';
 function useBoardMetrics() {
   const getMetrics = () => {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
+    if (w <= 380) {
+      return { laneWidth: 72, startWidth: 80, finishWidth: 118, isCompact: true };
+    }
     if (w <= 480) {
       return { laneWidth: 88, startWidth: 84, finishWidth: 128, isCompact: true };
     }
@@ -37,6 +40,8 @@ export function GameBoard() {
   const { config, theme, selectedDifficulty, currentRound, hopping, banner, step, busy } = useGameStore();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { laneWidth: LANE_WIDTH, startWidth: START_WIDTH, finishWidth: FINISH_WIDTH } = useBoardMetrics();
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
   const isHighway = theme === 'highway';
   const activeDiff = config?.difficulties.find(
@@ -68,6 +73,13 @@ export function GameBoard() {
         ? 'hopping'
         : 'idle';
 
+  const updateScrollEdges = () => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    setCanScrollLeft(el.scrollLeft > 4);
+    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  };
+
   // Auto-scroll smoothly so chicken stays near the left edge (showing ~3 upcoming lanes on phone!)
   useEffect(() => {
     const el = scrollerRef.current;
@@ -75,7 +87,15 @@ export function GameBoard() {
     const anchor = el.clientWidth <= 480 ? 0.22 : 0.28;
     const target = Math.max(0, chickenLeftPx - el.clientWidth * anchor);
     el.scrollTo({ left: target, behavior: 'smooth' });
+    const t = window.setTimeout(updateScrollEdges, 360);
+    return () => window.clearTimeout(t);
   }, [chickenLeftPx, currentRound?.roundId, selectedDifficulty, theme, LANE_WIDTH]);
+
+  useEffect(() => {
+    updateScrollEdges();
+    window.addEventListener('resize', updateScrollEdges);
+    return () => window.removeEventListener('resize', updateScrollEdges);
+  }, [totalLanes, LANE_WIDTH]);
 
   const scrollBy = (delta: number) => {
     scrollerRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
@@ -95,22 +115,26 @@ export function GameBoard() {
       </div>
 
       {/* Camera peek controls */}
-      <button
-        type="button"
-        className="cam-btn cam-left"
-        onClick={() => scrollBy(-LANE_WIDTH * 2)}
-        title="Scroll left"
-      >
-        <ChevronLeft size={20} />
-      </button>
-      <button
-        type="button"
-        className="cam-btn cam-right"
-        onClick={() => scrollBy(LANE_WIDTH * 2)}
-        title="Scroll right"
-      >
-        <ChevronRight size={20} />
-      </button>
+      {canScrollLeft && (
+        <button
+          type="button"
+          className="cam-btn cam-left"
+          onClick={() => scrollBy(-LANE_WIDTH * 2)}
+          title="Scroll left"
+        >
+          <ChevronLeft size={20} />
+        </button>
+      )}
+      {canScrollRight && (
+        <button
+          type="button"
+          className="cam-btn cam-right"
+          onClick={() => scrollBy(LANE_WIDTH * 2)}
+          title="Scroll right"
+        >
+          <ChevronRight size={20} />
+        </button>
+      )}
 
       {/* Outcome Banner */}
       {banner && (
@@ -120,7 +144,7 @@ export function GameBoard() {
         </div>
       )}
 
-      <div className="board-scroller" ref={scrollerRef}>
+      <div className="board-scroller" ref={scrollerRef} onScroll={updateScrollEdges}>
         <div
           className="corridor"
           style={{ width: `${START_WIDTH + totalLanes * LANE_WIDTH + FINISH_WIDTH}px` }}
