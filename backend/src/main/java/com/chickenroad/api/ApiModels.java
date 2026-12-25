@@ -109,7 +109,11 @@ public final class ApiModels {
 
     public record StartRoundRequest(BigDecimal betAmount, String difficulty) {}
 
-    public record RoundIdRequest(String roundId) {}
+    public record RoundIdRequest(String roundId, Boolean carCollision) {
+        public RoundIdRequest(String roundId) {
+            this(roundId, null);
+        }
+    }
 
     public record ClientSeedRequest(String clientSeed) {}
 

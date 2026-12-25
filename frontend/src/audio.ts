@@ -114,36 +114,123 @@ class SoundEngine {
     if (!ctx) return;
     const now = ctx.currentTime;
 
-    // Fire burst noise
-    const bufferSize = Math.floor(ctx.sampleRate * 0.35);
-    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
-    const data = buffer.getChannelData(0);
-    for (let i = 0; i < bufferSize; i++) {
-      data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
-    }
-    const noise = ctx.createBufferSource();
-    noise.buffer = buffer;
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.setValueAtTime(900, now);
-    filter.frequency.exponentialRampToValueAtTime(160, now + 0.35);
-    const nGain = ctx.createGain();
-    nGain.gain.setValueAtTime(0.22, now);
-    nGain.gain.exponentialRampToValueAtTime(0.001, now + 0.35);
-    noise.connect(filter).connect(nGain).connect(ctx.destination);
-    noise.start(now);
+    // 1. Heavy furnace fire ignition WHOOOMPH + sub punch
+    const sub = ctx.createOscillator();
+    const subGain = ctx.createGain();
+    sub.type = 'sine';
+    sub.frequency.setValueAtTime(165, now);
+    sub.frequency.exponentialRampToValueAtTime(34, now + 0.34);
+    subGain.gain.setValueAtTime(0.38, now);
+    subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.38);
+    sub.connect(subGain).connect(ctx.destination);
+    sub.start(now);
+    sub.stop(now + 0.4);
 
-    // Falling thud
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(220, now);
-    osc.frequency.exponentialRampToValueAtTime(65, now + 0.28);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-    osc.connect(gain).connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.32);
+    const whooshLen = Math.floor(ctx.sampleRate * 0.65);
+    const whooshBuf = ctx.createBuffer(1, whooshLen, ctx.sampleRate);
+    const whooshData = whooshBuf.getChannelData(0);
+    for (let i = 0; i < whooshLen; i++) {
+      const env = Math.sin(Math.min(1, i / (whooshLen * 0.16)) * (Math.PI / 2)) *
+        Math.pow(1 - i / whooshLen, 1.35);
+      whooshData[i] = (Math.random() * 2 - 1) * env;
+    }
+    const whoosh = ctx.createBufferSource();
+    whoosh.buffer = whooshBuf;
+    const wFilter = ctx.createBiquadFilter();
+    wFilter.type = 'bandpass';
+    wFilter.Q.setValueAtTime(1.1, now);
+    wFilter.frequency.setValueAtTime(190, now);
+    wFilter.frequency.exponentialRampToValueAtTime(980, now + 0.12);
+    wFilter.frequency.exponentialRampToValueAtTime(220, now + 0.62);
+    const wGain = ctx.createGain();
+    wGain.gain.setValueAtTime(0.5, now);
+    wGain.gain.exponentialRampToValueAtTime(0.001, now + 0.65);
+    whoosh.connect(wFilter).connect(wGain).connect(ctx.destination);
+    whoosh.start(now);
+
+    // 2. Panicked chicken squawk ("BWAAAK-kawk!") via formant-filtered vibrato
+    const squawks = [
+      { start: 0.03, dur: 0.19, f0: 540, fPeak: 960, fEnd: 460, formant: 1550, vol: 0.24 },
+      { start: 0.23, dur: 0.21, f0: 660, fPeak: 780, fEnd: 290, formant: 1200, vol: 0.19 },
+    ];
+    for (const s of squawks) {
+      const t0 = now + s.start;
+      const osc = ctx.createOscillator();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(s.f0, t0);
+      osc.frequency.exponentialRampToValueAtTime(s.fPeak, t0 + s.dur * 0.28);
+      osc.frequency.exponentialRampToValueAtTime(s.fEnd, t0 + s.dur);
+
+      // Fast frantic vocal tremor LFO
+      const lfo = ctx.createOscillator();
+      const lfoGain = ctx.createGain();
+      lfo.frequency.setValueAtTime(36, t0);
+      lfoGain.gain.setValueAtTime(42, t0);
+      lfo.connect(lfoGain).connect(osc.frequency);
+
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass';
+      bp.Q.setValueAtTime(4.2, t0);
+      bp.frequency.setValueAtTime(s.formant, t0);
+      bp.frequency.exponentialRampToValueAtTime(s.formant * 0.68, t0 + s.dur);
+
+      const sg = ctx.createGain();
+      sg.gain.setValueAtTime(0.001, t0);
+      sg.gain.linearRampToValueAtTime(s.vol, t0 + 0.025);
+      sg.gain.exponentialRampToValueAtTime(0.001, t0 + s.dur);
+
+      osc.connect(bp).connect(sg).connect(ctx.destination);
+      osc.start(t0);
+      lfo.start(t0);
+      osc.stop(t0 + s.dur + 0.02);
+      lfo.stop(t0 + s.dur + 0.02);
+    }
+
+    // 3. Long crispy roasting sizzle (tshhhhh!) with organic crackle texture
+    const sizStart = now + 0.16;
+    const sizDur = 1.25;
+    const sizLen = Math.floor(ctx.sampleRate * sizDur);
+    const sizBuf = ctx.createBuffer(1, sizLen, ctx.sampleRate);
+    const sizData = sizBuf.getChannelData(0);
+    for (let i = 0; i < sizLen; i++) {
+      const p = i / sizLen;
+      const env = Math.min(1, p / 0.08) * Math.pow(1 - p, 1.45);
+      const pop = Math.random() < 0.006 ? 2.4 : 1.0;
+      sizData[i] = (Math.random() * 2 - 1) * env * pop;
+    }
+    const sizzle = ctx.createBufferSource();
+    sizzle.buffer = sizBuf;
+    const hp = ctx.createBiquadFilter();
+    hp.type = 'highpass';
+    hp.frequency.setValueAtTime(3100, sizStart);
+    hp.frequency.exponentialRampToValueAtTime(4600, sizStart + sizDur);
+    const sGain = ctx.createGain();
+    sGain.gain.setValueAtTime(0.26, sizStart);
+    sGain.gain.exponentialRampToValueAtTime(0.001, sizStart + sizDur);
+    sizzle.connect(hp).connect(sGain).connect(ctx.destination);
+    sizzle.start(sizStart);
+
+    // 4. Scattered hot charcoal crackle pops
+    for (let i = 0; i < 8; i++) {
+      const tPop = now + 0.24 + Math.random() * 0.92;
+      const popLen = Math.floor(ctx.sampleRate * 0.018);
+      const popBuf = ctx.createBuffer(1, popLen, ctx.sampleRate);
+      const popData = popBuf.getChannelData(0);
+      for (let j = 0; j < popLen; j++) {
+        popData[j] = (Math.random() * 2 - 1) * Math.pow(1 - j / popLen, 2.2);
+      }
+      const popSrc = ctx.createBufferSource();
+      popSrc.buffer = popBuf;
+      const popBp = ctx.createBiquadFilter();
+      popBp.type = 'bandpass';
+      popBp.frequency.setValueAtTime(2200 + Math.random() * 3200, tPop);
+      popBp.Q.setValueAtTime(2.5, tPop);
+      const popGain = ctx.createGain();
+      popGain.gain.setValueAtTime(0.18 + Math.random() * 0.14, tPop);
+      popGain.gain.exponentialRampToValueAtTime(0.001, tPop + 0.018);
+      popSrc.connect(popBp).connect(popGain).connect(ctx.destination);
+      popSrc.start(tPop);
+    }
   }
 
   playCrash() {

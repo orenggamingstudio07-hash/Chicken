@@ -239,6 +239,54 @@ public class OperatorWalletOutbox {
         return entries.values().stream().filter(e -> !e.done()).toList();
     }
 
+    public List<OutboxEntry> listAll(int limit) {
+        Map<String, OutboxEntry> merged = new java.util.LinkedHashMap<>(entries);
+        if (mongo != null) {
+            try {
+                Query q = new Query()
+                        .with(org.springframework.data.domain.Sort.by(
+                                org.springframework.data.domain.Sort.Direction.DESC, "createdAt"))
+                        .limit(Math.max(1, limit));
+                for (Document d : mongo.find(q, Document.class, COLLECTION)) {
+                    OutboxEntry e = fromDoc(d);
+                    merged.putIfAbsent(e.id(), e);
+                }
+            } catch (Exception ex) {
+                log.warn("[Outbox] Failed to load outbox entries from Mongo: {}", ex.getMessage());
+            }
+        }
+        return merged.values().stream()
+                .sorted(java.util.Comparator.comparing(OutboxEntry::createdAt).reversed())
+                .limit(Math.max(1, limit))
+                .toList();
+    }
+
+    public java.util.Optional<OutboxEntry> retryNow(String id) {
+        OutboxEntry entry = entries.get(id);
+        if (entry == null && mongo != null) {
+            try {
+                Document d = mongo.findById(id, Document.class, COLLECTION);
+                if (d != null) {
+                    entry = fromDoc(d);
+                    entries.put(entry.id(), entry);
+                }
+            } catch (Exception ex) {
+                log.warn("[Outbox] Failed to find outbox {} for manual retry: {}", id, ex.getMessage());
+            }
+        }
+        if (entry == null) {
+            return java.util.Optional.empty();
+        }
+        if (!entry.done()) {
+            if (entry.kind() == Kind.OPERATIONS_TRANSFER) {
+                deliverOperations(entry);
+            } else {
+                deliverDirect(entry);
+            }
+        }
+        return java.util.Optional.ofNullable(entries.get(id));
+    }
+
     private List<OutboxEntry> dueInMemory(Instant now) {
         return entries.values().stream()
                 .filter(e -> !e.done() && !e.nextAttemptAt().isAfter(now))

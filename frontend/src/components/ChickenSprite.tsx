@@ -122,12 +122,14 @@ export function ChickenSprite({ mood, theme = 'dungeon' }: ChickenSpriteProps) {
         </svg>
       )}
 
-      {/* Rising steam / smoke curls when roasted */}
+      {/* Thick billowing dark charcoal smoke curls when roasted */}
       {isRoastedLook && (
-        <svg className="roast-smoke" viewBox="0 0 120 70" aria-hidden="true">
-          <circle className="smoke s1" cx="42" cy="50" r="10" fill="#e2e8f0" />
-          <circle className="smoke s2" cx="62" cy="44" r="13" fill="#cbd5e1" />
-          <circle className="smoke s3" cx="80" cy="52" r="9" fill="#f1f5f9" />
+        <svg className="roast-smoke" viewBox="0 0 140 96" aria-hidden="true">
+          <circle className="smoke s1" cx="46" cy="70" r="14" fill="#334155" />
+          <circle className="smoke s2" cx="72" cy="64" r="18" fill="#1f2937" />
+          <circle className="smoke s3" cx="96" cy="72" r="13" fill="#475569" />
+          <circle className="smoke s4" cx="58" cy="56" r="15" fill="#64748b" />
+          <circle className="smoke s5" cx="84" cy="58" r="12" fill="#94a3b8" />
         </svg>
       )}
 
@@ -450,6 +452,36 @@ export function ChickenSprite({ mood, theme = 'dungeon' }: ChickenSpriteProps) {
           </g>
         </g>
       </svg>
+
+      {/* Foreground licking flame tongues wrapping right in front of the chicken's feet! */}
+      {isRoastedLook && (
+        <svg className="roast-front-flames" viewBox="0 0 160 88" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+          <defs>
+            <linearGradient id="fgFlameOrange" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stopColor="#dc2626" />
+              <stop offset="55%" stopColor="#f97316" />
+              <stop offset="100%" stopColor="#fde047" stopOpacity="0" />
+            </linearGradient>
+            <linearGradient id="fgFlameYellow" x1="0" y1="1" x2="0" y2="0">
+              <stop offset="0%" stopColor="#fef9c3" />
+              <stop offset="65%" stopColor="#facc15" />
+              <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+            </linearGradient>
+          </defs>
+          <path
+            className="flame-tongue ft-fg-a"
+            d="M14 88 C10 62 24 46 28 24 C36 44 44 36 52 14 C60 40 70 48 80 18 C90 46 98 34 108 10 C114 40 126 48 134 26 C140 50 150 66 146 88 Z"
+            fill="url(#fgFlameOrange)"
+            opacity="0.92"
+          />
+          <path
+            className="flame-tongue ft-fg-b"
+            d="M32 88 C30 68 42 54 48 38 C56 58 66 56 76 34 C86 58 98 54 106 32 C112 56 126 66 128 88 Z"
+            fill="url(#fgFlameYellow)"
+            opacity="0.9"
+          />
+        </svg>
+      )}
     </div>
   );
 }

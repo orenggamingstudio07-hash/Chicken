@@ -3,8 +3,11 @@ package com.chickenroad.engine;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Instant;
+import java.util.EnumMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Pure server-authoritative round state machine.
@@ -12,10 +15,11 @@ import java.util.UUID;
  */
 public class GameEngine {
 
-    private final BigDecimal rtp;
-    private final BigDecimal minBet;
-    private final BigDecimal maxBet;
-    private final BigDecimal maxWin;
+    private volatile BigDecimal rtp;
+    private volatile BigDecimal minBet;
+    private volatile BigDecimal maxBet;
+    private volatile BigDecimal maxWin;
+    private final Map<Difficulty, BigDecimal> difficultyRtps = new ConcurrentHashMap<>();
 
     public GameEngine(BigDecimal rtp, BigDecimal minBet, BigDecimal maxBet, BigDecimal maxWin) {
         this.rtp = rtp;
@@ -24,8 +28,46 @@ public class GameEngine {
         this.maxWin = maxWin;
     }
 
+    public synchronized void updateSettings(BigDecimal rtp, BigDecimal minBet, BigDecimal maxBet, BigDecimal maxWin) {
+        updateSettings(rtp, minBet, maxBet, maxWin, null);
+    }
+
+    public synchronized void updateSettings(
+            BigDecimal rtp,
+            BigDecimal minBet,
+            BigDecimal maxBet,
+            BigDecimal maxWin,
+            Map<Difficulty, BigDecimal> perDifficultyRtps
+    ) {
+        this.rtp = rtp;
+        this.minBet = minBet;
+        this.maxBet = maxBet;
+        this.maxWin = maxWin;
+        if (perDifficultyRtps != null) {
+            for (Difficulty d : Difficulty.values()) {
+                BigDecimal val = perDifficultyRtps.get(d);
+                if (val != null) {
+                    this.difficultyRtps.put(d, val);
+                }
+            }
+        }
+    }
+
+    public BigDecimal getRtp(Difficulty difficulty) {
+        if (difficulty == null) return rtp;
+        return difficultyRtps.getOrDefault(difficulty, rtp);
+    }
+
+    public Map<Difficulty, BigDecimal> getDifficultyRtps() {
+        Map<Difficulty, BigDecimal> snapshot = new EnumMap<>(Difficulty.class);
+        for (Difficulty d : Difficulty.values()) {
+            snapshot.put(d, getRtp(d));
+        }
+        return snapshot;
+    }
+
     public List<BigDecimal> getMultipliers(Difficulty difficulty) {
-        return MultiplierCalculator.buildMultiplierTable(difficulty, rtp);
+        return MultiplierCalculator.buildMultiplierTable(difficulty, getRtp(difficulty));
     }
 
     public RoundState startRound(
@@ -66,6 +108,10 @@ public class GameEngine {
     }
 
     public void step(RoundState round) {
+        step(round, false);
+    }
+
+    public void step(RoundState round, boolean carCollision) {
         if (!round.isActive()) {
             throw new IllegalStateException("Round is already finished");
         }
@@ -75,7 +121,8 @@ public class GameEngine {
             throw new IllegalStateException("No lanes remaining");
         }
 
-        boolean hitTrap = round.getTrapMap().get(nextLaneIndex);
+        // Provably-fair RNG trap check remains intact; carCollision also busts on highway timing hit
+        boolean hitTrap = carCollision || round.getTrapMap().get(nextLaneIndex);
         if (hitTrap) {
             round.setStatus(RoundStatus.BUSTED);
             round.setBustLane(nextLaneIndex);

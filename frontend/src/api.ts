@@ -48,7 +48,11 @@ export function setSessionToken(token: string | null): void {
   }
 }
 
-async function request<T>(path: string, init?: RequestInit): Promise<T> {
+async function request<T>(
+  path: string,
+  init?: RequestInit,
+  options?: { timeoutMs?: number; retryGet?: boolean },
+): Promise<T> {
   const headers = new Headers(init?.headers);
   const token = getSessionToken();
   if (token) {
@@ -60,19 +64,49 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
     headers.set('Content-Type', 'application/json');
   }
 
-  const res = await fetch(path, { ...init, headers });
-  if (!res.ok) {
-    let message = `Request failed (${res.status})`;
+  const method = (init?.method ?? 'GET').toUpperCase();
+  const timeoutMs = options?.timeoutMs ?? 10000;
+  const maxAttempts = method === 'GET' && options?.retryGet !== false ? 2 : 1;
+
+  for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+    const controller = new AbortController();
+    const timer = window.setTimeout(() => controller.abort(), timeoutMs);
     try {
-      const err = (await res.json()) as { error?: string; message?: string };
-      if (err?.message) message = err.message;
-      else if (err?.error) message = err.error;
-    } catch {
-      // keep fallback message
+      const res = await fetch(path, { ...init, headers, signal: controller.signal });
+      window.clearTimeout(timer);
+      if (!res.ok) {
+        let message = `Request failed (${res.status})`;
+        try {
+          const err = (await res.json()) as { error?: string; message?: string };
+          if (err?.message) message = err.message;
+          else if (err?.error) message = err.error;
+        } catch {
+          // keep fallback message
+        }
+        throw new Error(message);
+      }
+      return (await res.json()) as T;
+    } catch (err) {
+      window.clearTimeout(timer);
+      const isAbort = err instanceof DOMException && err.name === 'AbortError';
+      const isNetworkErr =
+        isAbort ||
+        (err instanceof TypeError && /fetch|network/i.test(err.message));
+
+      if (isNetworkErr && attempt < maxAttempts) {
+        await new Promise((resolve) => window.setTimeout(resolve, 450));
+        continue;
+      }
+      if (isAbort) {
+        throw new Error('Network slow — request timed out. Please try again.');
+      }
+      if (err instanceof TypeError && /fetch|network/i.test(err.message)) {
+        throw new Error('Connection lost — check your internet and try again.');
+      }
+      throw err;
     }
-    throw new Error(message);
   }
-  return (await res.json()) as T;
+  throw new Error('Network error — please try again.');
 }
 
 export const api = {
@@ -123,10 +157,10 @@ export const api = {
       method: 'POST',
       body: JSON.stringify({ betAmount, difficulty }),
     }),
-  step: (roundId: string) =>
+  step: (roundId: string, carCollision = false) =>
     request<RoundActionResponse>('/api/round/step', {
       method: 'POST',
-      body: JSON.stringify({ roundId }),
+      body: JSON.stringify({ roundId, carCollision }),
     }),
   cashOut: (roundId: string) =>
     request<RoundActionResponse>('/api/round/cashout', {

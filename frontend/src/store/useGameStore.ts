@@ -46,6 +46,7 @@ interface GameStore {
   loading: boolean;
   busy: boolean;
   hopping: boolean;
+  pendingSlot: number | null;
   soundEnabled: boolean;
   error: string | null;
   banner: { kind: 'win' | 'egg' | 'bust'; title: string; subtitle: string } | null;
@@ -73,6 +74,30 @@ interface GameStore {
 
 let hopTimer: number | null = null;
 
+/**
+ * Detects real-time visual overlap between the chicken's target landing zone (manhole)
+ * and any moving vehicle sprite on the target Highway lane (front, middle, or rear bumper).
+ */
+function detectCarCollisionOnLane(laneIndex: number): boolean {
+  const laneEl = document.querySelector<HTMLElement>(`[data-lane-index="${laneIndex}"]`);
+  if (!laneEl) return false;
+  const carImg = laneEl.querySelector<HTMLElement>('.car-runner .car-sprite-img');
+  const zoneEl = laneEl.querySelector<HTMLElement>('.manhole-badge');
+  if (!carImg || !zoneEl) return false;
+
+  const carRect = carImg.getBoundingClientRect();
+  const zoneRect = zoneEl.getBoundingClientRect();
+  if (carRect.height <= 0 || zoneRect.height <= 0) return false;
+
+  // Trim tiny transparent padding on vehicle PNGs / manhole halo so hits feel fair & accurate
+  const carTop = carRect.top + carRect.height * 0.08;
+  const carBottom = carRect.bottom - carRect.height * 0.08;
+  const zoneTop = zoneRect.top + zoneRect.height * 0.06;
+  const zoneBottom = zoneRect.bottom - zoneRect.height * 0.06;
+
+  return carBottom > zoneTop && carTop < zoneBottom;
+}
+
 function celebrate(big: boolean) {
   confetti({
     particleCount: big ? 130 : 65,
@@ -99,6 +124,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   loading: true,
   busy: false,
   hopping: false,
+  pendingSlot: null,
   soundEnabled: true,
   error: null,
   banner: null,
@@ -211,14 +237,20 @@ export const useGameStore = create<GameStore>((set, get) => ({
   step: async () => {
     const { busy, currentRound } = get();
     if (busy || !currentRound || currentRound.status !== 'IN_PROGRESS') return;
-    set({ busy: true, error: null });
-    try {
-      const res = await api.step(currentRound.roundId);
-      const next = res.round;
 
-      if (hopTimer) window.clearTimeout(hopTimer);
-      set({ hopping: true });
-      hopTimer = window.setTimeout(() => set({ hopping: false }), 420);
+    const targetLaneIndex = currentRound.currentStep;
+    const targetSlot = targetLaneIndex + 1;
+    const carCollision = get().theme === 'highway' && detectCarCollisionOnLane(targetLaneIndex);
+
+    // Single instant smooth jump straight onto the next lane on tap (zero double-bounce,
+    // zero waiting lag even on Slow 4G!). Server remains authoritative for outcome.
+    if (hopTimer) window.clearTimeout(hopTimer);
+    set({ busy: true, hopping: true, pendingSlot: targetSlot, error: null });
+    hopTimer = window.setTimeout(() => set({ hopping: false }), 400);
+
+    try {
+      const res = await api.step(currentRound.roundId, carCollision);
+      const next = res.round;
 
       if (next.status === 'BUSTED') {
         const isHighway = get().theme === 'highway';
@@ -233,6 +265,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           fairness: res.fairness,
           history: res.history,
           busy: false,
+          pendingSlot: null,
           banner: {
             kind: 'bust',
             title: isHighway ? 'HIT & CRASHED!' : 'ROASTED!',
@@ -250,6 +283,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           fairness: res.fairness,
           history: res.history,
           busy: false,
+          pendingSlot: null,
           banner: {
             kind: 'egg',
             title: 'GOLDEN EGG!',
@@ -264,10 +298,29 @@ export const useGameStore = create<GameStore>((set, get) => ({
           fairness: res.fairness,
           history: res.history,
           busy: false,
+          pendingSlot: null,
         });
       }
     } catch (e) {
-      set({ busy: false, hopping: false, error: e instanceof Error ? e.message : 'Step failed' });
+      if (hopTimer) window.clearTimeout(hopTimer);
+      set({
+        busy: false,
+        pendingSlot: null,
+        hopping: false,
+        error: e instanceof Error ? e.message : 'Network error — please try again.',
+      });
+      // Silently resync server state in case the step landed before the connection dropped
+      try {
+        const state = await api.getState();
+        set({
+          balance: state.balance,
+          currentRound: state.activeRound ?? get().currentRound,
+          fairness: state.fairness,
+          history: state.history,
+        });
+      } catch {
+        // keep current UI state if still offline
+      }
     }
   },
 

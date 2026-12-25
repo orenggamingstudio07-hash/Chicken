@@ -53,18 +53,24 @@ select {
 }
 
 /* ===========================
-   HEADER (Unified compact pill geometry, responsive for all screens)
+   HEADER (3D Metallic-Carbon Arcade Bezel)
    =========================== */
 .top-bar {
-  min-height: 52px;
-  padding: 6px 16px;
+  position: relative;
+  min-height: 54px;
+  padding: 7px 18px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  background: linear-gradient(180deg, #1d2131 0%, #171a27 100%);
-  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, transparent 24%),
+    linear-gradient(180deg, #242933 0%, #171a21 62%, #111318 100%);
+  border-bottom: 2px solid #090a0d;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -1px 0 rgba(250, 204, 21, 0.16),
+    0 6px 18px rgba(0, 0, 0, 0.55);
   z-index: 40;
 }
 
@@ -76,71 +82,98 @@ select {
 }
 
 .brand-logo {
-  display: flex;
+  display: inline-flex;
   align-items: center;
+  gap: 6px;
   font-family: var(--font-display);
-  font-size: 1.38rem;
-  font-weight: 700;
-  letter-spacing: 0.025em;
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
   user-select: none;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
-.logo-word {
-  color: #ffffff;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+.logo-road-group {
+  display: inline-flex;
+  align-items: center;
 }
 
-.logo-r {
-  margin-left: 7px;
+.logo-word {
+  color: #f8fafc;
+  text-shadow:
+    -1.5px -1.5px 0 #090a0d,
+     1.5px -1.5px 0 #090a0d,
+    -1.5px  1.5px 0 #090a0d,
+     1.5px  1.5px 0 #090a0d,
+     0px    3px   0 #090a0d;
+}
+
+.logo-word.logo-gold {
+  color: #facc15;
+  text-shadow:
+    -1.5px -1.5px 0 #451a03,
+     1.5px -1.5px 0 #451a03,
+    -1.5px  1.5px 0 #451a03,
+     1.5px  1.5px 0 #451a03,
+     0px    3px   0 #78350f;
 }
 
 .logo-egg {
   display: inline-block;
-  width: 18px;
-  height: 23px;
-  margin: 0 2px;
-  border-radius: 50% 50% 48% 48% / 62% 62% 38% 38%;
-  background: radial-gradient(circle at 35% 28%, #fef9c3 0%, #fde047 36%, #f59e0b 78%, #b45309 100%);
-  border: 2px solid #451a03;
-  box-shadow: 0 0 10px rgba(250, 204, 21, 0.5), 0 2px 0 rgba(0, 0, 0, 0.35);
+  width: 21px;
+  height: 26px;
+  margin: 0 1px;
   transform: translateY(-1px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 0 #451a03);
 }
 
 .logo-badge-2 {
-  margin-left: 6px;
-  padding: 1px 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-left: 2px;
+  padding: 2px 8px;
   border-radius: 7px;
-  background: linear-gradient(180deg, #fde047, #f59e0b);
-  color: #3f1d06;
-  font-size: 0.88rem;
-  line-height: 1.15;
+  background: #facc15;
+  color: #451a03;
+  font-size: 0.92rem;
+  font-weight: 800;
+  line-height: 1.1;
   border: 2px solid #451a03;
-  box-shadow: 0 2px 0 #78350f;
+  box-shadow: 0 3px 0 #92400e;
+  transform: rotate(-4deg);
 }
 
 .header-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   min-width: 0;
 }
 
-/* Mobile-only wallet slot hidden on desktop */
-.wallet-mobile-slot {
+/* Mobile-only slots hidden on desktop (higher specificity than .theme-switch / .wallet-pill!) */
+.mobile-top-right,
+.theme-switch.mobile-theme-float {
   display: none;
 }
 
-/* Unified theme segmented pill */
+.wallet-pill.wallet-mobile-slot {
+  display: none;
+}
+
+/* Recessed theme segmented control (crisp corners, solid flat colors) */
 .theme-switch {
   display: inline-flex;
   align-items: center;
-  height: 34px;
+  height: 36px;
   padding: 3px;
-  border-radius: 999px;
-  background: #24293b;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+  background: #101319;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 0 #090a0d;
   flex-shrink: 0;
 }
 
@@ -149,9 +182,9 @@ select {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 26px;
-  padding: 0 10px;
-  border-radius: 999px;
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 6px;
   border: none;
   background: transparent;
   color: #8f9bb8;
@@ -159,81 +192,91 @@ select {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: background 0.16s, color 0.16s, box-shadow 0.16s;
+  transition: background 0.16s, color 0.16s, box-shadow 0.16s, transform 0.12s;
 }
 
 .theme-switch button:hover:not(.ts-active) {
-  color: #e2e8f0;
+  color: #f1f5f9;
 }
 
 .theme-switch button.ts-active {
   color: #ffffff;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.3);
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.35);
 }
 
 .theme-switch button.ts-dungeon {
-  background: linear-gradient(180deg, #f97316, #c2410c);
+  background: #ea580c;
+  box-shadow: 0 2px 0 #9a3412;
 }
 
 .theme-switch button.ts-highway {
-  background: linear-gradient(180deg, #3b82f6, #1d4ed8);
+  background: #2563eb;
+  box-shadow: 0 2px 0 #1e3a8a;
 }
 
-/* Clean wallet pill (single ₹ coin, zero double symbol!) */
+/* Solid gold-rimmed wallet box (crisp corners, no gradient/glow) */
 .wallet-pill {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  height: 34px;
-  padding: 0 5px 0 6px;
-  border-radius: 999px;
-  background: #24293b;
-  border: 1px solid rgba(250, 204, 21, 0.28);
+  gap: 7px;
+  height: 36px;
+  padding: 0 12px 0 6px;
+  border-radius: 9px;
+  background: #101319;
+  border: 1.5px solid rgba(250, 204, 21, 0.48);
+  box-shadow: 0 2px 0 #090a0d;
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
   flex-shrink: 0;
 }
 
 .wallet-pill strong {
-  color: #ffffff;
-  font-size: 0.88rem;
+  color: #fefce8;
+  font-size: 0.9rem;
   font-weight: 800;
-  letter-spacing: 0.01em;
+  letter-spacing: 0.015em;
 }
 
 .wallet-coin-dot {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
   display: grid;
   place-items: center;
-  background: radial-gradient(circle at 32% 30%, #fef08a, #f59e0b);
+  background: #facc15;
   color: #451a03;
-  font-size: 0.76rem;
+  font-size: 0.78rem;
   font-weight: 900;
   border: 1.5px solid #78350f;
+  box-shadow: 0 2px 0 #92400e;
   flex-shrink: 0;
 }
 
 .wallet-reset,
 .wallet-add {
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
-  border: none;
-  background: rgba(255, 255, 255, 0.09);
-  color: #cbd5e1;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #2d3340;
+  color: #e2e8f0;
   display: grid;
   place-items: center;
   cursor: pointer;
   text-decoration: none;
   flex-shrink: 0;
-  transition: background 0.14s, color 0.14s;
+  box-shadow: 0 2px 0 #090a0d;
+  transition: transform 0.1s, filter 0.14s;
 }
 
 .wallet-reset:hover:not(:disabled) {
-  background: rgba(255, 255, 255, 0.2);
+  filter: brightness(1.18);
   color: #ffffff;
+}
+
+.wallet-reset:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: none;
 }
 
 .wallet-reset:disabled {
@@ -242,12 +285,14 @@ select {
 }
 
 .wallet-add {
-  background: linear-gradient(180deg, #4ade80, #16a34a);
+  background: #22c55e;
   color: #052e16;
+  border-color: #86efac;
+  box-shadow: 0 2px 0 #14532d;
 }
 
 .wallet-add:hover {
-  filter: brightness(1.08);
+  filter: brightness(1.1);
 }
 
 .player-tag {
@@ -261,15 +306,16 @@ select {
   text-overflow: ellipsis;
 }
 
-/* Unified sleek utility capsule bar */
+/* Solid utility toolbar (crisp corners, no gradient) */
 .utility-bar {
   display: inline-flex;
   align-items: center;
-  height: 34px;
+  height: 36px;
   padding: 2px;
-  border-radius: 999px;
-  background: #24293b;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  border-radius: 9px;
+  background: #1e232c;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 2px 0 #090a0d;
   flex-shrink: 0;
 }
 
@@ -278,13 +324,13 @@ select {
   align-items: center;
   justify-content: center;
   gap: 5px;
-  height: 28px;
-  min-width: 30px;
-  padding: 0 8px;
+  height: 30px;
+  min-width: 32px;
+  padding: 0 9px;
   border: none;
-  border-radius: 999px;
+  border-radius: 6px;
   background: transparent;
-  color: #cbd5e1;
+  color: #d8dee9;
   font-size: 0.75rem;
   font-weight: 700;
   cursor: pointer;
@@ -300,16 +346,147 @@ select {
   top: 7px;
   bottom: 7px;
   width: 1px;
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .util-btn:hover {
-  background: rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.12);
   color: #ffffff;
 }
 
 .util-help {
-  padding: 0 10px;
+  padding: 0 11px;
+}
+
+/* Mobile hamburger trigger (hidden on desktop/tablet) */
+.mobile-menu-btn {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  padding: 0;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #1e232c;
+  color: #f8fafc;
+  box-shadow: 0 2px 0 #090a0d;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.mobile-menu-btn:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+/* Mobile slide-out sidebar drawer (solid flat colors, crisp corners) */
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(5, 7, 12, 0.68);
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.16s ease-out;
+}
+
+.mobile-sidebar {
+  width: min(260px, 82vw);
+  height: 100%;
+  background: #171a21;
+  border-left: 1.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow: -12px 0 28px rgba(0, 0, 0, 0.6);
+  display: flex;
+  flex-direction: column;
+  animation: slideInRight 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.sidebar-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sidebar-head strong {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  color: #f8fafc;
+  letter-spacing: 0.02em;
+}
+
+.sidebar-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: #252b36;
+  color: #f8fafc;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+}
+
+.sidebar-nav {
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.sidebar-item {
+  width: 100%;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #222732;
+  color: #f1f5f9;
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+  box-shadow: 0 2px 0 #0b0d12;
+  transition: filter 0.12s, transform 0.08s;
+}
+
+.sidebar-item:active {
+  transform: translateY(1px);
+  box-shadow: none;
+}
+
+.sidebar-badge {
+  margin-left: auto;
+  padding: 2px 7px;
+  border-radius: 5px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+}
+
+.badge-on {
+  background: #22c55e;
+  color: #052e16;
+}
+
+.badge-off {
+  background: #3f4654;
+  color: #cbd5e1;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slideInRight {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
 }
 
 /* Shared close button used inside modals */
@@ -358,6 +535,7 @@ select {
    MAIN FULL-BLEED GAME STAGE
    =========================== */
 .main-stage {
+  position: relative;
   flex: 1;
   display: flex;
   flex-direction: column;
@@ -435,7 +613,7 @@ select {
 /* Outcome banner */
 .result-banner {
   position: absolute;
-  top: 18px;
+  top: 40px;
   left: 50%;
   transform: translateX(-50%);
   z-index: 35;
@@ -444,8 +622,8 @@ select {
   display: flex;
   align-items: center;
   gap: 12px;
-  border: 2.5px solid rgba(255, 255, 255, 0.35);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+  border: 2px solid rgba(255, 255, 255, 0.28);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.35), 0 10px 24px rgba(0, 0, 0, 0.45);
   font-family: var(--font-display);
   animation: popIn 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.2);
 }
@@ -462,27 +640,48 @@ select {
 }
 
 .result-win {
-  background: linear-gradient(180deg, #4ade80, #16a34a);
+  background: #22c55e;
   color: #052e16;
+  box-shadow: 0 4px 0 #15803d, 0 10px 24px rgba(0, 0, 0, 0.42);
 }
 
 .result-egg {
-  background: linear-gradient(180deg, #fef08a, #f59e0b);
+  background: #f5b91a;
   color: #3f1d06;
+  box-shadow: 0 4px 0 #a16207, 0 10px 24px rgba(0, 0, 0, 0.42);
 }
 
 .result-bust {
-  background: linear-gradient(180deg, #f87171, #dc2626);
+  background: #dc2626;
   color: #fff5f5;
+  box-shadow: 0 4px 0 #7f1d1d, 0 10px 24px rgba(0, 0, 0, 0.42);
 }
 
 .board-scroller {
   flex: 1;
   overflow-x: auto;
   overflow-y: hidden;
+  overscroll-behavior-x: contain;
   display: flex;
   scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.22) rgba(0, 0, 0, 0.2);
+  scrollbar-color: rgba(250, 204, 21, 0.34) #111318;
+}
+
+.board-scroller::-webkit-scrollbar {
+  height: 7px;
+}
+
+.board-scroller::-webkit-scrollbar-track {
+  background: #111318;
+}
+
+.board-scroller::-webkit-scrollbar-thumb {
+  background: linear-gradient(90deg, #4b5563, #6b7280);
+  border-radius: 999px;
+}
+
+.board-scroller::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(90deg, #eab308, #facc15);
 }
 
 .corridor {
@@ -494,60 +693,104 @@ select {
 }
 
 /* ===========================
-   DUNGEON THEME (Chicken Road 1 — matches Image 3!)
+   DUNGEON THEME (Photorealistic 3D Stone & Forged-Iron Depth!)
    =========================== */
-.theme-dungeon .corridor {
-  background:
-    /* Subtle brick masonry mortar pattern */
-    linear-gradient(180deg, rgba(0, 0, 0, 0.1) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(0, 0, 0, 0.09) 1px, transparent 1px),
-    /* Rich slate-blue dungeon gradient (NO muddy black!) */
-    linear-gradient(180deg, #474f70 0%, #3d4462 48%, #343a54 88%, #262a3d 100%);
-  background-size: 100% 34px, 68px 34px, 100% 100%;
+.theme-dungeon::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 19;
+  box-shadow:
+    inset 0 36px 38px -18px rgba(4, 6, 12, 0.78),
+    inset 0 -18px 28px -14px rgba(0, 0, 0, 0.55);
 }
 
-/* Start zone wall */
+.theme-dungeon .corridor {
+  background-color: #242833;
+  background-image:
+    url('/textures/dungeon-stone.png'),
+    /* Crisp staggered ashlar stone mortar lines */
+    linear-gradient(180deg, rgba(0, 0, 0, 0.34) 2px, rgba(255, 255, 255, 0.04) 2px, rgba(255, 255, 255, 0.04) 3px, transparent 3px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.28) 2px, rgba(255, 255, 255, 0.03) 2px, transparent 3px),
+    /* Warm firelight bounce near bottom + deep moody dungeon depth at top */
+    radial-gradient(ellipse at 50% 94%, rgba(249, 115, 22, 0.14) 0%, transparent 56%),
+    linear-gradient(180deg, #1d212b 0%, #2d3240 42%, #353b4a 76%, #242834 100%);
+  background-size: 96px 96px, 100% 34px, 68px 34px, 100% 100%, 100% 100%;
+}
+
+/* Heavy carved stone start zone wall */
 .theme-dungeon .start-pad {
   position: relative;
   flex-shrink: 0;
-  background: linear-gradient(180deg, #3c425f 0%, #2f354e 100%);
-  border-right: 4px dashed rgba(255, 255, 255, 0.55);
+  background-color: #232732;
+  background-image:
+    url('/textures/dungeon-stone.png'),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.32) 0%, rgba(255, 255, 255, 0.04) 68%, rgba(0, 0, 0, 0.25) 100%),
+    linear-gradient(180deg, #1a1e28 0%, #2b303e 50%, #1e222d 100%);
+  background-size: 96px 96px, 100% 100%, 100% 100%;
+  border-right: 4px solid #14171f;
+  box-shadow:
+    inset -2px 0 0 rgba(255, 255, 255, 0.12),
+    10px 0 22px rgba(0, 0, 0, 0.62),
+    3px 0 6px rgba(0, 0, 0, 0.48);
+  z-index: 8;
 }
 
 .dungeon-start-wall {
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 35%),
-    repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.12) 0 2px, transparent 2px 34px);
+    linear-gradient(180deg, rgba(0, 0, 0, 0.28) 2px, rgba(255, 255, 255, 0.04) 3px, transparent 4px),
+    linear-gradient(90deg, rgba(0, 0, 0, 0.22) 2px, transparent 3px);
+  background-size: 100% 34px, 56px 34px;
 }
 
 .dungeon-arch-start {
   position: absolute;
-  bottom: 42px;
-  left: 24px;
-  right: 24px;
-  height: 120px;
-  border-radius: 60px 60px 0 0;
-  background: #23273b;
-  border: 5px solid #525c82;
+  bottom: 44px;
+  left: 22px;
+  right: 22px;
+  height: 126px;
+  border-radius: 64px 64px 0 0;
+  background:
+    radial-gradient(ellipse at 50% 90%, rgba(251, 146, 60, 0.18) 0%, transparent 62%),
+    linear-gradient(180deg, #0c0e14 0%, #161922 65%, #0e1016 100%);
+  border: 6px solid #4f5768;
   border-bottom: none;
-  box-shadow: inset 0 12px 24px rgba(0, 0, 0, 0.45);
+  box-shadow:
+    inset 0 12px 26px rgba(0, 0, 0, 0.85),
+    inset 0 2px 0 rgba(255, 255, 255, 0.15),
+    0 -2px 0 #14171f,
+    4px 8px 16px rgba(0, 0, 0, 0.55);
 }
 
-/* Solid stone sidewalk ledge at bottom */
+/* Heavy beveled 3D flagstone walkway floor */
 .dungeon-floor {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   height: 44px;
-  background: linear-gradient(180deg, #565e7e 0%, #444b66 22%, #292d40 24%, #1e2130 100%);
-  border-top: 2px solid #7580aa;
+  background-color: #262a35;
+  background-image:
+    url('/textures/concrete.png'),
+    repeating-linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.08) 0 2px,
+      transparent 2px 82px,
+      rgba(0, 0, 0, 0.45) 82px 85px
+    ),
+    linear-gradient(180deg, #6b7280 0%, #4b5563 14%, #374151 24%, #1f242e 26%, #14171e 100%);
+  background-size: 80px 80px, 100% 100%, 100% 100%;
+  border-top: 2px solid #94a3b8;
+  box-shadow:
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    0 -8px 18px rgba(0, 0, 0, 0.48);
   z-index: 6;
 }
 
-/* Lanes */
+/* Lanes with subtle arched alcove depth */
 .lane {
   position: relative;
   flex-shrink: 0;
@@ -558,43 +801,90 @@ select {
   transition: background 0.18s;
 }
 
+.theme-dungeon .lane {
+  contain: layout style;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.36) 0%,
+      rgba(0, 0, 0, 0.08) 10%,
+      rgba(255, 255, 255, 0.035) 50%,
+      rgba(0, 0, 0, 0.08) 90%,
+      rgba(0, 0, 0, 0.38) 100%
+    );
+}
+
+/* Forged 3D riveted iron lane pillar divider with warm brass studs */
 .theme-dungeon .lane-divider {
   position: absolute;
-  right: -2px;
+  right: -5px;
   top: 0;
   bottom: 44px;
-  width: 0;
-  border-right: 4px dashed rgba(255, 255, 255, 0.55);
-  z-index: 3;
+  width: 10px;
+  border-right: none;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      transparent 0 13px,
+      #f59e0b 13px 15px,
+      #78350f 15px 18px,
+      transparent 18px 34px
+    ),
+    linear-gradient(
+      90deg,
+      #0f1218 0%,
+      #3f4656 26%,
+      #525b6e 48%,
+      #272c37 78%,
+      #0b0d12 100%
+    );
+  box-shadow:
+    -1px 0 3px rgba(0, 0, 0, 0.48),
+    4px 0 9px rgba(0, 0, 0, 0.62);
+  z-index: 4;
 }
 
 .theme-dungeon .lane-next {
   cursor: pointer;
-  background: linear-gradient(180deg, rgba(250, 204, 21, 0.08) 0%, rgba(250, 204, 21, 0.02) 100%);
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(250, 204, 21, 0.2) 0%, rgba(245, 158, 11, 0.05) 40%, transparent 66%),
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.34) 0%,
+      rgba(255, 255, 255, 0.05) 50%,
+      rgba(0, 0, 0, 0.36) 100%
+    );
 }
 
 .theme-dungeon .lane-next:hover {
-  background: linear-gradient(180deg, rgba(250, 204, 21, 0.18) 0%, rgba(250, 204, 21, 0.06) 100%);
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(250, 204, 21, 0.3) 0%, rgba(245, 158, 11, 0.08) 44%, transparent 70%),
+    linear-gradient(
+      90deg,
+      rgba(0, 0, 0, 0.3) 0%,
+      rgba(255, 255, 255, 0.07) 50%,
+      rgba(0, 0, 0, 0.32) 100%
+    );
 }
 
-/* Warm spotlight cone shining down on active chicken (signature CR1 look!) */
+/* Dramatic volumetric warm spotlight shaft */
 .spotlight-beam {
   position: absolute;
   top: 0;
   bottom: 44px;
-  left: 12px;
-  right: 12px;
-  background: linear-gradient(180deg, rgba(254, 240, 138, 0.06) 0%, rgba(254, 240, 138, 0.22) 60%, rgba(254, 240, 138, 0.36) 100%);
-  clip-path: polygon(22% 0%, 78% 0%, 100% 100%, 0% 100%);
+  left: 8px;
+  right: 8px;
+  background: linear-gradient(180deg, rgba(254, 240, 138, 0.04) 0%, rgba(254, 240, 138, 0.16) 56%, rgba(254, 240, 138, 0.3) 100%);
+  clip-path: polygon(24% 0%, 76% 0%, 100% 100%, 0% 100%);
   pointer-events: none;
   z-index: 2;
 }
 
 .beam-bust {
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0.12) 0%, rgba(249, 115, 22, 0.38) 100%);
+  background: linear-gradient(180deg, rgba(239, 68, 68, 0.08) 0%, rgba(249, 115, 22, 0.38) 100%);
 }
 
-/* Medallion area (centered upper wall like Image 3) */
+/* Medallion area (centered upper wall) */
 .medallion-wrap {
   position: relative;
   z-index: 12;
@@ -603,16 +893,21 @@ select {
   place-items: center;
 }
 
-/* Unreached glossy slate-blue 3D coin */
+/* Deep multi-ring sculpted 3D forged-iron medallion (matches Highway 3D depth!) */
 .mult-medallion {
   position: relative;
-  width: 112px;
-  height: 112px;
+  width: 114px;
+  height: 114px;
   border-radius: 50%;
-  padding: 8px;
-  background: linear-gradient(180deg, #8b99c4 0%, #5c6891 55%, #373f5e 100%);
-  border: 4px solid #23283d;
-  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.28), 0 12px 24px rgba(0, 0, 0, 0.32);
+  padding: 9px;
+  background:
+    linear-gradient(160deg, #0d0f14 0%, #2b303c 42%, #596275 80%, #737e94 100%);
+  border: 2px solid #0e1015;
+  box-shadow:
+    inset 0 5px 9px rgba(0, 0, 0, 0.86),
+    inset 0 -3px 5px rgba(255, 255, 255, 0.2),
+    0 5px 0 #14171f,
+    0 12px 22px rgba(0, 0, 0, 0.62);
   display: grid;
   place-items: center;
   transition: transform 0.18s ease, box-shadow 0.18s ease;
@@ -622,8 +917,14 @@ select {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 28%, #6d7aa8 0%, #4d577d 60%, #373f5e 100%);
-  border: 2.5px solid rgba(255, 255, 255, 0.22);
+  background:
+    radial-gradient(ellipse at 36% 24%, rgba(255, 255, 255, 0.16) 0%, transparent 48%),
+    radial-gradient(circle at 42% 34%, #4e5668 0%, #323745 56%, #1c1f28 100%);
+  border: 3px solid #0f1116;
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.16),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.68),
+    0 0 0 2px rgba(255, 255, 255, 0.08);
   display: grid;
   place-items: center;
   padding: 4px;
@@ -631,41 +932,54 @@ select {
 
 .medallion-text {
   font-family: var(--font-display);
-  font-size: 1.3rem;
+  font-size: 1.32rem;
   font-weight: 700;
-  color: #ffffff;
+  color: #f8fafc;
   text-shadow:
-    -2px -2px 0 #1e2235,
-     2px -2px 0 #1e2235,
-    -2px  2px 0 #1e2235,
-     2px  2px 0 #1e2235,
-     0px  3px 0 #1e2235;
+    0 2px 0 #090a0e,
+    0 4px 8px rgba(0, 0, 0, 0.72);
   white-space: nowrap;
   letter-spacing: -0.01em;
 }
 
-/* Active CURRENT lane medallion -> bright glowing EMERALD GREEN (Image 3!) */
+/* Active CURRENT lane medallion -> glowing 3D EMERALD forge disc */
 .lane-current .mult-medallion {
-  background: linear-gradient(180deg, #86efac 0%, #22c55e 55%, #15803d 100%);
-  border-color: #14532d;
-  box-shadow: 0 8px 0 #0d3a1f, 0 0 32px rgba(74, 222, 128, 0.55);
+  background:
+    radial-gradient(circle, #86efac 0%, #22c55e 60%, #15803d 100%);
+  border-color: #dcfce7;
+  box-shadow:
+    0 0 22px rgba(74, 222, 128, 0.68),
+    0 6px 0 #14532d,
+    0 12px 24px rgba(0, 0, 0, 0.62);
   transform: scale(1.06);
 }
 
 .lane-current .medallion-inner {
-  background: radial-gradient(circle at 35% 28%, #4ade80 0%, #22c55e 65%, #16a34a 100%);
-  border-color: rgba(255, 255, 255, 0.45);
+  background: radial-gradient(circle at 35% 28%, #4ade80 0%, #16a34a 65%, #14532d 100%);
+  border-color: rgba(20, 83, 45, 0.85);
 }
 
-/* Next playable lane medallion -> subtle golden pulsing rim */
+/* Next playable lane medallion -> glowing molten GOLD halo ring! */
 .lane-next .mult-medallion {
-  transform: scale(1.04);
-  background: linear-gradient(180deg, #a7b4de 0%, #6d7aa8 55%, #475077 100%);
-  box-shadow: 0 0 24px rgba(250, 204, 21, 0.42), 0 8px 0 rgba(0, 0, 0, 0.28);
+  transform: translateY(-2px) scale(1.04);
+  background: radial-gradient(circle, #fde047 0%, #f59e0b 68%, #b45309 100%);
+  border: 3px solid #fef08a;
+  box-shadow:
+    0 0 18px 3px rgba(250, 204, 21, 0.82),
+    0 0 38px 8px rgba(245, 158, 11, 0.45),
+    0 5px 0 #78350f,
+    0 12px 24px rgba(0, 0, 0, 0.65);
+}
+
+.lane-next .medallion-inner {
+  background:
+    radial-gradient(ellipse at 36% 24%, rgba(254, 249, 195, 0.24) 0%, transparent 48%),
+    radial-gradient(circle at 42% 34%, #4f5563 0%, #30343e 60%, #1b1e26 100%);
+  border-color: #0e1015;
 }
 
 .lane-next:hover .mult-medallion {
-  transform: scale(1.09);
+  transform: translateY(-4px) scale(1.08);
 }
 
 .next-ring {
@@ -676,26 +990,32 @@ select {
   animation: ringPulse 1.15s infinite ease-out;
 }
 
-/* Bust lane medallion -> crisp red */
+/* Bust lane medallion -> glowing molten crimson */
 .lane-bust .mult-medallion {
-  background: linear-gradient(180deg, #fca5a5 0%, #ef4444 55%, #991b1b 100%);
-  border-color: #450a0a;
-  box-shadow: 0 0 32px rgba(239, 68, 68, 0.65);
+  background: radial-gradient(circle, #fca5a5 0%, #ef4444 55%, #991b1b 100%);
+  border-color: #fee2e2;
+  box-shadow:
+    0 0 30px rgba(239, 68, 68, 0.72),
+    0 5px 0 #450a0a,
+    0 12px 24px rgba(0, 0, 0, 0.68);
 }
 
 .lane-bust .medallion-inner {
-  background: radial-gradient(circle at 35% 28%, #f87171, #dc2626 70%);
+  background: radial-gradient(circle at 35% 28%, #ef4444, #991b1b 72%);
+  border-color: #450a0a;
 }
 
 .lane-revealed-trap .mult-medallion {
-  background: linear-gradient(180deg, #fdba74 0%, #ea580c 60%, #7c2d12 100%);
+  background: radial-gradient(circle, #fdba74 0%, #ea580c 60%, #7c2d12 100%);
+  border-color: #ffedd5;
 }
 
 .lane-revealed-safe .mult-medallion {
-  background: linear-gradient(180deg, #86efac 0%, #22c55e 60%, #166534 100%);
+  background: radial-gradient(circle, #86efac 0%, #22c55e 60%, #166534 100%);
+  border-color: #dcfce7;
 }
 
-/* Passed lane -> iconic GOLDEN CHICKEN COIN (Image 3!) */
+/* Passed lane -> chunky 3D hammered GOLD CHICKEN COIN */
 .golden-chicken-coin {
   width: 112px;
   height: 112px;
@@ -703,7 +1023,11 @@ select {
   padding: 8px;
   background: linear-gradient(180deg, #fef08a 0%, #fbbf24 52%, #b45309 100%);
   border: 4px solid #451a03;
-  box-shadow: 0 8px 0 #78350f, 0 0 24px rgba(250, 204, 21, 0.35);
+  box-shadow:
+    inset 0 2px 4px rgba(255, 255, 255, 0.55),
+    0 7px 0 #78350f,
+    0 14px 24px rgba(0, 0, 0, 0.58),
+    0 0 24px rgba(250, 204, 21, 0.38);
   display: grid;
   place-items: center;
 }
@@ -714,6 +1038,7 @@ select {
   border-radius: 50%;
   background: radial-gradient(circle at 35% 30%, #fde047 0%, #f59e0b 72%, #d97706 100%);
   border: 2.5px solid #92400e;
+  box-shadow: inset 0 2px 6px rgba(120, 53, 15, 0.4);
   display: grid;
   place-items: center;
 }
@@ -721,16 +1046,17 @@ select {
 .coin-chicken-icon {
   width: 56px;
   height: 56px;
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.4));
 }
 
-/* Tall vaulted iron furnace gate (Image 3!) */
+/* Heavy 3D vaulted iron furnace gate with breathing ember bed */
 .furnace-arch {
   position: absolute;
   bottom: 44px;
   left: 50%;
   transform: translateX(-50%);
-  width: 114px;
-  height: 118px;
+  width: 118px;
+  height: 122px;
   z-index: 4;
 }
 
@@ -738,11 +1064,17 @@ select {
   position: relative;
   width: 100%;
   height: 100%;
-  border-radius: 57px 57px 0 0;
-  background: linear-gradient(180deg, #1b1e2d 0%, #0f111c 100%);
-  border: 6px solid #596285;
+  border-radius: 59px 59px 0 0;
+  background:
+    radial-gradient(ellipse at 50% 100%, #1c100d 0%, #0d0f16 62%, #07080c 100%);
+  border: 7px solid #525b6e;
   border-bottom: none;
-  box-shadow: inset 0 12px 26px rgba(0, 0, 0, 0.72), 0 -2px 0 #7580aa;
+  box-shadow:
+    inset 0 14px 28px rgba(0, 0, 0, 0.9),
+    inset 0 0 0 2px #14171f,
+    0 -2px 0 #7b869e,
+    0 -5px 0 #1f242e,
+    6px 6px 14px rgba(0, 0, 0, 0.55);
   overflow: hidden;
 }
 
@@ -755,10 +1087,10 @@ select {
 }
 
 .arch-bars span {
-  width: 6px;
+  width: 7px;
   height: 100%;
-  background: linear-gradient(90deg, #4b5575, #2b3148);
-  box-shadow: 2px 0 0 rgba(0, 0, 0, 0.35);
+  background: linear-gradient(90deg, #1b1f28 0%, #64748b 38%, #334155 72%, #0f1218 100%);
+  box-shadow: 2px 0 4px rgba(0, 0, 0, 0.65);
 }
 
 .arch-crossbar {
@@ -766,30 +1098,38 @@ select {
   left: 0;
   right: 0;
   top: 52%;
-  height: 7px;
-  background: #3a425f;
+  height: 8px;
+  background: linear-gradient(180deg, #64748b 0%, #334155 58%, #0f1218 100%);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.65);
   z-index: 3;
 }
 
 .arch-glow {
   position: absolute;
   inset: 0;
-  background: radial-gradient(ellipse at 50% 100%, rgba(249, 115, 22, 0.22), transparent 68%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(251, 146, 60, 0.42), rgba(234, 88, 12, 0.16) 44%, transparent 72%);
+  animation: emberBreath 2.8s infinite ease-in-out;
   z-index: 1;
 }
 
 .lane-bust .arch-glow,
 .lane-revealed-trap .arch-glow {
-  background: radial-gradient(ellipse at 50% 100%, rgba(254, 240, 138, 0.9), rgba(249, 115, 22, 0.65) 55%, rgba(185, 28, 28, 0.35) 100%);
+  background: radial-gradient(ellipse at 50% 100%, rgba(254, 240, 138, 0.95), rgba(249, 115, 22, 0.72) 55%, rgba(185, 28, 28, 0.4) 100%);
+  animation: none;
 }
 
-/* Multi-layer Fire Eruption */
+@keyframes emberBreath {
+  0%, 100% { opacity: 0.65; }
+  50% { opacity: 1; }
+}
+
+/* Multi-layer Realistic Jagged Fire Eruption */
 .fire-eruption {
   position: absolute;
   bottom: 44px;
   left: 50%;
   transform: translateX(-50%);
-  width: 118px;
+  width: 142px;
   display: flex;
   justify-content: center;
   align-items: flex-end;
@@ -797,53 +1137,105 @@ select {
   z-index: 11;
 }
 
-.fire-live { height: 225px; }
-.fire-hint { height: 118px; opacity: 0.85; }
+.fire-live {
+  height: 248px;
+}
 
-.flame-layer {
+.fire-hint {
+  width: 112px;
+  height: 132px;
+  opacity: 0.92;
+}
+
+.fire-ambient-glow {
   position: absolute;
-  bottom: 0;
-  border-radius: 50% 50% 35% 35% / 70% 70% 30% 30%;
-  animation: flicker 0.24s infinite alternate ease-in-out;
+  bottom: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 190px;
+  height: 210px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at 50% 72%, rgba(254, 240, 138, 0.55) 0%, rgba(249, 115, 22, 0.42) 32%, rgba(220, 38, 38, 0.18) 58%, transparent 78%);
+  animation: fireGlowPulse 0.18s infinite alternate ease-in-out;
+  pointer-events: none;
 }
 
-.f-red {
-  width: 108px;
+.fire-hint .fire-ambient-glow {
+  width: 130px;
+  height: 120px;
+  opacity: 0.72;
+}
+
+.fire-blast-ring {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  width: 120px;
+  height: 120px;
+  transform: translate(-50%, 50%) scale(0.2);
+  border-radius: 50%;
+  border: 6px solid #fef08a;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.9) 0%, rgba(251, 146, 60, 0.65) 45%, rgba(239, 68, 68, 0) 74%);
+  opacity: 0;
+  animation: impactFlash 0.52s ease-out forwards;
+  pointer-events: none;
+}
+
+.flame-svg {
+  position: relative;
+  width: 100%;
   height: 100%;
-  background: linear-gradient(180deg, rgba(239, 68, 68, 0) 0%, #ef4444 48%, #b91c1c 100%);
-  filter: blur(4px);
+  overflow: visible;
+  z-index: 2;
+  filter: drop-shadow(0 0 12px rgba(249, 115, 22, 0.75));
 }
 
-.f-orange {
-  width: 78px;
-  height: 78%;
-  background: linear-gradient(180deg, rgba(251, 146, 60, 0) 0%, #f97316 50%, #ea580c 100%);
-  filter: blur(2px);
+.flame-tongue {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
 }
 
-.f-yellow {
-  width: 48px;
-  height: 52%;
-  background: linear-gradient(180deg, rgba(254, 240, 138, 0.15) 0%, #fef08a 65%, #ffffff 100%);
-}
+.ft-outer { animation: flameLickA 0.24s infinite alternate ease-in-out; }
+.ft-mid-l { animation: flameLickB 0.19s infinite alternate-reverse ease-in-out; }
+.ft-core  { animation: flameLickC 0.16s infinite alternate ease-in-out; }
+.ft-jet   { animation: flameLickC 0.12s infinite alternate-reverse ease-in-out; }
+.ft-fg-a  { animation: flameLickA 0.2s infinite alternate-reverse ease-in-out; }
+.ft-fg-b  { animation: flameLickB 0.15s infinite alternate ease-in-out; }
 
 .embers i {
   position: absolute;
-  bottom: 20px;
-  width: 7px;
-  height: 7px;
+  bottom: 24px;
+  width: 6px;
+  height: 6px;
   border-radius: 50%;
   background: #fef08a;
-  box-shadow: 0 0 8px #f97316;
-  animation: emberRise 0.8s infinite ease-out;
+  box-shadow: 0 0 8px #f97316, 0 0 14px #ef4444;
+  animation: emberRise 0.85s infinite ease-out;
+  z-index: 3;
 }
-.embers i:nth-child(1) { left: 18px; animation-delay: 0s; }
-.embers i:nth-child(2) { left: 42px; animation-delay: 0.15s; }
-.embers i:nth-child(3) { left: 66px; animation-delay: 0.3s; }
-.embers i:nth-child(4) { left: 86px; animation-delay: 0.45s; }
-.embers i:nth-child(5) { left: 54px; animation-delay: 0.6s; }
+.embers i:nth-child(1) { left: 16%; --ex: -18px; animation-delay: 0s; width: 5px; height: 5px; }
+.embers i:nth-child(2) { left: 28%; --ex: 12px;  animation-delay: 0.12s; }
+.embers i:nth-child(3) { left: 42%; --ex: -22px; animation-delay: 0.24s; width: 4px; height: 4px; }
+.embers i:nth-child(4) { left: 55%; --ex: 20px;  animation-delay: 0.36s; width: 7px; height: 7px; }
+.embers i:nth-child(5) { left: 68%; --ex: -10px; animation-delay: 0.48s; }
+.embers i:nth-child(6) { left: 78%; --ex: 18px;  animation-delay: 0.6s; width: 4px; height: 4px; }
+.embers i:nth-child(7) { left: 36%; --ex: 14px;  animation-delay: 0.7s; width: 5px; height: 5px; }
+.embers i:nth-child(8) { left: 62%; --ex: -16px; animation-delay: 0.8s; width: 6px; height: 6px; }
 
-/* Golden Egg finish shrine (Image 3!) */
+/* Foreground flames wrapping around roasted chicken */
+.roast-front-flames {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 112%;
+  height: 58%;
+  pointer-events: none;
+  z-index: 5;
+  filter: drop-shadow(0 0 10px rgba(249, 115, 22, 0.8));
+}
+
+/* Sculpted 3D Golden Egg Cathedral Shrine */
 .theme-dungeon .finish-gate {
   position: relative;
   flex-shrink: 0;
@@ -852,21 +1244,32 @@ select {
   align-items: center;
   justify-content: flex-end;
   padding-bottom: 44px;
-  background: linear-gradient(180deg, #323750 0%, #272c42 100%);
+  background-color: #212530;
+  background-image:
+    url('/textures/dungeon-stone.png'),
+    radial-gradient(ellipse at 50% 60%, rgba(250, 204, 21, 0.18) 0%, transparent 65%),
+    linear-gradient(180deg, #1b1f29 0%, #2a2f3d 55%, #1d212b 100%);
+  background-size: 96px 96px, 100% 100%, 100% 100%;
+  box-shadow: -8px 0 18px rgba(0, 0, 0, 0.55);
+  z-index: 8;
 }
 
 .egg-shrine {
   position: relative;
-  width: 150px;
+  width: 154px;
   height: 360px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: flex-end;
-  border-radius: 75px 75px 0 0;
-  background: #23273a;
-  border: 6px solid #596285;
+  border-radius: 77px 77px 0 0;
+  background: linear-gradient(180deg, #12151d 0%, #1c202b 100%);
+  border: 7px solid #596275;
   border-bottom: none;
+  box-shadow:
+    inset 0 16px 32px rgba(0, 0, 0, 0.85),
+    0 -3px 0 #7b869e,
+    0 0 34px rgba(250, 204, 21, 0.22);
   overflow: visible;
 }
 
@@ -874,7 +1277,7 @@ select {
   position: absolute;
   inset: 0;
   border-radius: 70px 70px 0 0;
-  background: linear-gradient(180deg, rgba(254, 240, 138, 0.08) 0%, rgba(250, 204, 21, 0.25) 75%, rgba(250, 204, 21, 0.45) 100%);
+  background: linear-gradient(180deg, rgba(254, 240, 138, 0.06) 0%, rgba(250, 204, 21, 0.28) 72%, rgba(250, 204, 21, 0.5) 100%);
 }
 
 .egg-holder {
@@ -888,7 +1291,7 @@ select {
 .golden-egg {
   width: 106px;
   height: 134px;
-  filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.6));
+  filter: drop-shadow(0 0 28px rgba(250, 204, 21, 0.65));
   animation: float 2.4s infinite ease-in-out;
 }
 
@@ -912,15 +1315,20 @@ select {
 .egg-pedestal-base {
   position: relative;
   z-index: 3;
-  width: 96px;
-  height: 54px;
-  background: linear-gradient(180deg, #94a3b8 0%, #64748b 35%, #475569 100%);
+  width: 102px;
+  height: 56px;
+  background: linear-gradient(180deg, #cbd5e1 0%, #64748b 34%, #334155 72%, #1e293b 100%);
   clip-path: polygon(8% 0%, 92% 0%, 72% 45%, 80% 100%, 20% 100%, 28% 45%);
-  box-shadow: 0 -2px 12px rgba(250, 204, 21, 0.4);
+  box-shadow: 0 -2px 14px rgba(250, 204, 21, 0.48);
+}
+
+.theme-dungeon .chicken-svg {
+  will-change: transform;
+  filter: drop-shadow(4px 10px 7px rgba(0, 0, 0, 0.55));
 }
 
 /* ===========================
-   HIGHWAY THEME (Chicken Road 2 — 3D Arcade Depth!)
+   HIGHWAY THEME (Photorealistic 3D Top-Down Arcade View!)
    =========================== */
 .theme-highway::after {
   content: '';
@@ -929,24 +1337,23 @@ select {
   pointer-events: none;
   z-index: 19;
   box-shadow:
-    inset 0 42px 44px -22px rgba(10, 14, 24, 0.58),
-    inset 0 -18px 26px -14px rgba(0, 0, 0, 0.42);
+    inset 0 26px 28px -16px rgba(0, 0, 0, 0.72),
+    inset 0 -16px 24px -14px rgba(0, 0, 0, 0.45);
 }
 
 .theme-highway .corridor {
-  background: #2f3540;
+  background: #23262b;
 }
 
 .theme-highway .start-pad {
   position: relative;
   flex-shrink: 0;
-  background: #5dae35;
-  border-right: 12px solid #cbd5e1;
+  background: #4e9318;
+  border-right: 4px solid #6b7280;
   box-shadow:
-    inset -3px 0 0 #f8fafc,
-    inset -6px 0 0 #94a3b8,
-    inset -12px 0 0 #64748b,
-    8px 0 18px rgba(0, 0, 0, 0.42);
+    inset -2px 0 0 rgba(255, 255, 255, 0.35),
+    10px 0 22px rgba(0, 0, 0, 0.62),
+    3px 0 6px rgba(0, 0, 0, 0.48);
   z-index: 8;
 }
 
@@ -954,139 +1361,170 @@ select {
 .finish-grass {
   position: absolute;
   inset: 0;
-  background:
-    /* Subtle sunlit diagonal mow bands */
-    repeating-linear-gradient(
-      -18deg,
-      rgba(255, 255, 255, 0.045) 0 22px,
-      rgba(0, 0, 0, 0.045) 22px 44px
-    ),
-    radial-gradient(circle at 22% 76%, #4e9829 18px, transparent 19px),
-    radial-gradient(circle at 72% 18%, #7ed953 24px, transparent 25px),
-    radial-gradient(circle at 46% 48%, rgba(255, 255, 255, 0.09) 0%, transparent 65%),
-    linear-gradient(180deg, #58a632 0%, #6ac23e 45%, #55a02e 100%);
+  overflow: hidden;
+  background-color: #4f9b14;
+  background-image:
+    url('/textures/grass.png'),
+    radial-gradient(ellipse at 26% 18%, rgba(190, 242, 100, 0.34) 0%, transparent 55%),
+    radial-gradient(ellipse at 65% 74%, rgba(22, 101, 52, 0.32) 0%, transparent 58%),
+    linear-gradient(180deg, #5da818 0%, #6cb91d 42%, #4e8f14 100%);
+  background-size: 96px 96px, 100% 100%, 100% 100%, 100% 100%;
 }
 
+/* Dense 3D leafy bushes tucked along grass edges */
+.grass-bush {
+  position: absolute;
+  width: 78px;
+  height: 78px;
+  pointer-events: none;
+  filter: drop-shadow(5px 9px 7px rgba(8, 30, 6, 0.62));
+  z-index: 2;
+}
+
+.bush-top-left { top: -22px; left: -24px; width: 88px; height: 88px; }
+.bush-mid-left { top: 32%; left: -34px; width: 68px; height: 68px; transform: rotate(28deg); }
+.bush-bottom-left { bottom: -18px; left: -22px; width: 86px; height: 86px; transform: rotate(-18deg); }
+.bush-top-right { top: -20px; right: -22px; width: 84px; height: 84px; transform: scaleX(-1); }
+.bush-bottom-right { bottom: -18px; right: -22px; width: 84px; height: 84px; transform: scale(-1, -1); }
+
+/* Precast 3D concrete sidewalk slabs casting depth shadow onto asphalt */
 .sidewalk-strip {
   position: absolute;
   right: 0;
   top: 0;
   bottom: 0;
-  width: 34px;
-  background:
+  width: 40px;
+  background-image:
+    url('/textures/concrete.png'),
     repeating-linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.35) 0 3px,
-      transparent 3px 72px,
-      rgba(15, 23, 42, 0.35) 72px 75px,
-      #94a3b8 75px 77px
+      rgba(255, 255, 255, 0.55) 0 2px,
+      transparent 2px 68px,
+      rgba(30, 41, 59, 0.52) 68px 71px,
+      rgba(255, 255, 255, 0.42) 71px 73px
     ),
-    linear-gradient(90deg, #94a3b8 0%, #cbd5e1 16%, #e2e8f0 74%, #94a3b8 100%);
+    linear-gradient(90deg, #9ca3af 0%, #d1d5db 14%, #e5e7eb 58%, #cbd5e1 86%, #9ca3af 100%);
+  background-size: 80px 80px, 100% 100%, 100% 100%;
   box-shadow:
-    inset 3px 0 6px rgba(0, 0, 0, 0.2),
-    -4px 0 10px rgba(0, 0, 0, 0.16);
+    inset 4px 0 6px rgba(255, 255, 255, 0.35),
+    inset -3px 0 5px rgba(15, 23, 42, 0.28),
+    -4px 0 10px rgba(0, 0, 0, 0.28);
+  z-index: 3;
 }
 
+/* Glossy 3D emerald spheres sitting on the lawn (matches reference!) */
 .cartoon-tree {
   position: absolute;
-  width: 66px;
-  height: 66px;
+  width: 60px;
+  height: 60px;
   border-radius: 50%;
   background:
-    radial-gradient(circle at 30% 26%, #bbf7d0 0%, #86efac 14%, transparent 32%),
-    radial-gradient(circle at 35% 30%, #4ade80 0%, #22c55e 52%, #15803d 84%, #0f5228 100%);
-  border: 4px solid #14532d;
+    radial-gradient(circle at 28% 24%, #ffffff 0%, #bbf7d0 12%, transparent 28%),
+    radial-gradient(circle at 34% 30%, #4ade80 0%, #16a34a 44%, #15803d 76%, #052e16 100%);
+  border: none;
   box-shadow:
-    inset -6px -9px 12px rgba(5, 46, 22, 0.5),
-    inset 4px 5px 8px rgba(255, 255, 255, 0.28),
-    5px 11px 0 rgba(10, 42, 18, 0.38),
-    10px 18px 18px rgba(0, 0, 0, 0.34);
+    inset -8px -11px 16px rgba(2, 24, 10, 0.62),
+    inset 4px 5px 10px rgba(255, 255, 255, 0.35),
+    6px 12px 14px rgba(5, 28, 6, 0.62),
+    2px 4px 4px rgba(0, 0, 0, 0.42);
+  z-index: 4;
 }
 
 .cartoon-tree::after {
   content: '';
   position: absolute;
-  top: 12%;
-  left: 16%;
-  width: 44%;
-  height: 36%;
+  top: 13%;
+  left: 17%;
+  width: 38%;
+  height: 28%;
   border-radius: 50%;
-  background: radial-gradient(circle at 38% 35%, rgba(255, 255, 255, 0.55) 0%, rgba(187, 247, 208, 0.22) 55%, transparent 100%);
-  transform: rotate(-20deg);
+  background: radial-gradient(ellipse, rgba(255, 255, 255, 0.72) 0%, rgba(187, 247, 208, 0.18) 55%, transparent 100%);
+  transform: rotate(-28deg);
   pointer-events: none;
 }
 
-.tree-a { top: 42px; left: 26px; }
-.tree-b { bottom: 52px; left: 18px; width: 58px; height: 58px; }
-.tree-finish-a { top: 34px; right: 26px; }
-.tree-finish-b { bottom: 38px; right: 20px; width: 56px; height: 56px; }
+.tree-a { top: 64px; left: 32px; }
+.tree-b { bottom: 68px; left: 26px; width: 54px; height: 54px; }
+.tree-finish-a { top: 48px; right: 28px; }
+.tree-finish-b { bottom: 52px; right: 24px; width: 54px; height: 54px; }
 
+/* Photorealistic gritty coarse charcoal tarmac (GPU-cached PNG texture = 60fps!) */
 .theme-highway .lane {
-  background:
-    /* Subtle asphalt micro-aggregate grain */
-    radial-gradient(rgba(255, 255, 255, 0.032) 1px, transparent 1px),
-    radial-gradient(rgba(0, 0, 0, 0.09) 1px, transparent 1px),
-    /* Soft twin tire-wear tracks */
+  contain: layout style;
+  background-color: #2f3338;
+  background-image:
+    url('/textures/asphalt.png'),
     linear-gradient(
       90deg,
-      rgba(0, 0, 0, 0.24) 0%,
-      rgba(255, 255, 255, 0.04) 16%,
-      rgba(0, 0, 0, 0.09) 27%,
-      rgba(255, 255, 255, 0.065) 50%,
-      rgba(0, 0, 0, 0.09) 73%,
-      rgba(255, 255, 255, 0.04) 84%,
-      rgba(0, 0, 0, 0.26) 100%
+      rgba(0, 0, 0, 0.44) 0%,
+      rgba(0, 0, 0, 0.14) 8%,
+      rgba(255, 255, 255, 0.045) 26%,
+      rgba(255, 255, 255, 0.075) 50%,
+      rgba(255, 255, 255, 0.04) 74%,
+      rgba(0, 0, 0, 0.14) 92%,
+      rgba(0, 0, 0, 0.46) 100%
     ),
-    /* Depth gradient: deeper horizon at top, crisper foreground at bottom */
-    linear-gradient(180deg, #2b323d 0%, #3b4351 42%, #434c5c 76%, #343c49 100%);
-  background-size: 14px 14px, 19px 19px, 100% 100%, 100% 100%;
-  background-position: 0 0, 7px 9px, 0 0, 0 0;
+    linear-gradient(180deg, #212428 0%, #34383e 36%, #3c4047 68%, #2c2f35 100%);
+  background-size: 96px 96px, 100% 100%, 100% 100%;
 }
 
 .theme-highway .lane-next {
   cursor: pointer;
-  background:
-    radial-gradient(ellipse at 50% 66%, rgba(250, 204, 21, 0.16) 0%, transparent 56%),
-    radial-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+  background-color: #34383e;
+  background-image:
+    radial-gradient(ellipse at 50% 66%, rgba(250, 204, 21, 0.22) 0%, rgba(245, 158, 11, 0.06) 36%, transparent 62%),
+    url('/textures/asphalt.png'),
     linear-gradient(
       90deg,
-      rgba(0, 0, 0, 0.22) 0%,
-      rgba(255, 255, 255, 0.05) 18%,
+      rgba(0, 0, 0, 0.42) 0%,
+      rgba(255, 255, 255, 0.05) 26%,
       rgba(255, 255, 255, 0.09) 50%,
-      rgba(255, 255, 255, 0.05) 82%,
-      rgba(0, 0, 0, 0.24) 100%
+      rgba(255, 255, 255, 0.05) 74%,
+      rgba(0, 0, 0, 0.44) 100%
     ),
-    linear-gradient(180deg, #2f3744 0%, #404958 45%, #485263 78%, #384150 100%);
-  background-size: 100% 100%, 14px 14px, 100% 100%, 100% 100%;
+    linear-gradient(180deg, #24272c 0%, #373c43 38%, #40454d 70%, #2f3339 100%);
+  background-size: 100% 100%, 96px 96px, 100% 100%, 100% 100%;
 }
 
-/* Raised 3D painted yellow highway dashes with drop shadow */
+/* Chunky 3D alternating yellow & black raised divider curbs with cast shadow! */
 .theme-highway .lane-divider {
   position: absolute;
-  right: -3px;
+  right: -5px;
   top: 0;
   bottom: 0;
-  width: 6px;
+  width: 10px;
   border-right: none;
-  background: repeating-linear-gradient(
-    180deg,
-    #fde047 0 2px,
-    #facc15 2px 16px,
-    #ca8a04 16px 19px,
-    transparent 19px 30px
-  );
+  background:
+    linear-gradient(
+      90deg,
+      rgba(255, 255, 255, 0.36) 0%,
+      rgba(255, 255, 255, 0.05) 28%,
+      rgba(0, 0, 0, 0.08) 72%,
+      rgba(0, 0, 0, 0.48) 100%
+    ),
+    repeating-linear-gradient(
+      180deg,
+      #fef08a 0 2px,
+      #facc15 2px 17px,
+      #b45309 17px 20px,
+      #14161a 20px 23px,
+      #272b33 23px 34px,
+      #0a0b0d 34px 36px
+    );
   box-shadow:
-    inset 1px 0 0 rgba(255, 255, 255, 0.45),
-    2px 0 0 rgba(0, 0, 0, 0.36);
-  filter: drop-shadow(2px 3px 2px rgba(0, 0, 0, 0.35));
-  z-index: 3;
+    -1px 0 3px rgba(0, 0, 0, 0.45),
+    4px 0 9px rgba(0, 0, 0, 0.62),
+    2px 0 2px rgba(0, 0, 0, 0.48);
+  filter: none;
+  z-index: 4;
 }
 
-/* Full-lane clipped road track so cars smoothly drive top -> bottom OVER painted manholes! */
+/* Full-lane clipped road track isolated from page reflow for 60fps animation */
 .highway-traffic-track {
   position: absolute;
   inset: 0;
   overflow: hidden;
+  contain: strict;
   pointer-events: none;
   z-index: 5;
 }
@@ -1136,11 +1574,12 @@ select {
   position: absolute;
   left: 50%;
   top: 0;
-  transform: translateX(-50%) translateY(-200px);
+  transform: translate3d(-50%, -200px, 0);
   animation-name: carTrafficFlow;
   animation-timing-function: linear;
   animation-iteration-count: infinite;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .car-runner-trap {
@@ -1150,7 +1589,7 @@ select {
 .car-stopped-behind {
   position: absolute;
   left: 50%;
-  top: -12px;
+  bottom: 326px;
   transform: translateX(-50%);
   animation: carBrake 0.35s ease-out;
 }
@@ -1164,10 +1603,10 @@ select {
   animation: carSlam 0.2s cubic-bezier(0.22, 0.9, 0.35, 1);
 }
 
-/* 3D Yellow & Black Striped Road Barricade on Crossed Safe Lanes! */
+/* 3D Yellow & Black Striped Road Barricade anchored above the chicken across all screen heights */
 .road-barricade {
   position: absolute;
-  top: 128px;
+  bottom: 248px;
   left: 50%;
   transform: translateX(-50%);
   width: 126px;
@@ -1193,9 +1632,7 @@ select {
   height: auto;
   user-select: none;
   pointer-events: none;
-  filter:
-    drop-shadow(0 4px 3px rgba(0, 0, 0, 0.48))
-    drop-shadow(8px 18px 11px rgba(0, 0, 0, 0.54));
+  filter: drop-shadow(5px 12px 6px rgba(0, 0, 0, 0.56));
 }
 
 .siren-glow-police {
@@ -1260,13 +1697,12 @@ select {
 }
 
 .beam {
-  width: 48px;
-  height: 112px;
+  width: 52px;
+  height: 118px;
   background:
-    radial-gradient(ellipse at 50% 4%, rgba(255, 255, 240, 0.72) 0%, rgba(254, 249, 195, 0.28) 28%, transparent 65%),
-    linear-gradient(180deg, rgba(254, 249, 195, 0.48) 0%, rgba(254, 243, 199, 0.16) 55%, rgba(254, 249, 195, 0) 100%);
-  clip-path: polygon(28% 0%, 72% 0%, 100% 100%, 0% 100%);
-  filter: blur(2px);
+    radial-gradient(ellipse at 50% 4%, rgba(255, 252, 224, 0.85) 0%, rgba(254, 240, 138, 0.34) 28%, transparent 66%),
+    linear-gradient(180deg, rgba(254, 249, 195, 0.48) 0%, rgba(253, 224, 71, 0.14) 52%, rgba(254, 249, 195, 0) 100%);
+  clip-path: polygon(26% 0%, 74% 0%, 100% 100%, 0% 100%);
 }
 
 .siren-blue { animation: sirenBlink 0.4s infinite alternate; }
@@ -1299,23 +1735,20 @@ select {
   white-space: nowrap;
 }
 
-/* Chunky 3D extruded cast-iron manhole multiplier disc */
+/* Deep multi-ring sculpted 3D cast-iron manhole well (matches reference!) */
 .manhole-badge {
   position: relative;
-  width: 108px;
-  height: 108px;
+  width: 112px;
+  height: 112px;
   border-radius: 50%;
   background:
-    radial-gradient(ellipse at 32% 20%, rgba(255, 255, 255, 0.24) 0%, transparent 45%),
-    radial-gradient(circle at 38% 30%, #64748b 0%, #475569 36%, #334155 72%, #1e293b 100%);
-  border: 5px solid #94a3b8;
+    linear-gradient(160deg, #0d0f12 0%, #262a30 42%, #525862 78%, #6b7280 100%);
+  border: 2px solid #0e1013;
   box-shadow:
-    inset 0 4px 7px rgba(255, 255, 255, 0.26),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.58),
-    inset 0 0 0 4px #1f2937,
-    0 7px 0 #0f172a,
-    0 12px 20px rgba(0, 0, 0, 0.55),
-    0 0 0 4px rgba(15, 23, 42, 0.45);
+    inset 0 5px 9px rgba(0, 0, 0, 0.85),
+    inset 0 -3px 5px rgba(255, 255, 255, 0.24),
+    0 3px 0 #181a1f,
+    0 8px 14px rgba(0, 0, 0, 0.52);
   display: grid;
   place-items: center;
   transition: transform 0.16s ease, box-shadow 0.16s ease;
@@ -1326,21 +1759,42 @@ select {
   position: absolute;
   inset: 7px;
   border-radius: 50%;
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.42);
+  background:
+    linear-gradient(160deg, #5f6670 0%, #373c44 45%, #16181c 100%);
+  border: 2px solid #0d0f12;
+  box-shadow:
+    inset 0 3px 5px rgba(255, 255, 255, 0.28),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.65),
+    0 2px 4px rgba(0, 0, 0, 0.5);
+  pointer-events: none;
+}
+
+.manhole-badge::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border-radius: 50%;
+  background:
+    radial-gradient(ellipse at 36% 24%, rgba(255, 255, 255, 0.14) 0%, transparent 48%),
+    radial-gradient(circle at 42% 35%, #444952 0%, #2f333a 58%, #1e2126 100%);
+  border: 2.5px solid #0f1114;
+  box-shadow:
+    inset 0 3px 6px rgba(255, 255, 255, 0.16),
+    inset 0 -5px 8px rgba(0, 0, 0, 0.65),
+    0 0 0 2px rgba(255, 255, 255, 0.08);
   pointer-events: none;
 }
 
 .manhole-text {
   position: relative;
-  z-index: 2;
+  z-index: 3;
   font-family: var(--font-display);
-  font-size: 1.45rem;
+  font-size: 1.42rem;
   font-weight: 700;
   color: #f8fafc;
   text-shadow:
-    0 2px 0 #0f172a,
-    0 4px 8px rgba(0, 0, 0, 0.55);
+    0 2px 0 #090a0d,
+    0 3px 7px rgba(0, 0, 0, 0.72);
 }
 
 .manhole-coin {
@@ -1373,21 +1827,34 @@ select {
 }
 
 .theme-highway .lane-next .manhole-badge {
-  border-color: #fde047;
   background:
-    radial-gradient(ellipse at 32% 20%, rgba(254, 249, 195, 0.3) 0%, transparent 46%),
-    radial-gradient(circle at 36% 28%, #64748b 0%, #475569 52%, #1e293b 100%);
+    radial-gradient(circle, #fde047 0%, #f59e0b 68%, #b45309 100%);
+  border: 3px solid #fef08a;
   box-shadow:
-    inset 0 4px 7px rgba(255, 255, 255, 0.28),
-    inset 0 -6px 10px rgba(0, 0, 0, 0.55),
-    0 8px 0 #713f12,
-    0 14px 26px rgba(0, 0, 0, 0.58),
-    0 0 26px rgba(250, 204, 21, 0.45);
+    0 0 18px 3px rgba(250, 204, 21, 0.85),
+    0 0 40px 8px rgba(245, 158, 11, 0.48),
+    0 4px 0 #78350f,
+    0 10px 22px rgba(0, 0, 0, 0.65);
   transform: translateY(-2px);
 }
 
+.theme-highway .lane-next .manhole-badge::before {
+  inset: 6px;
+  background:
+    linear-gradient(160deg, #525965 0%, #2d323a 52%, #181a1f 100%);
+  border: 2px solid #92400e;
+}
+
+.theme-highway .lane-next .manhole-badge::after {
+  inset: 12px;
+  background:
+    radial-gradient(ellipse at 36% 24%, rgba(254, 249, 195, 0.22) 0%, transparent 48%),
+    radial-gradient(circle at 42% 35%, #484d56 0%, #2e3238 60%, #1b1d22 100%);
+  border-color: #0e1013;
+}
+
 .theme-highway .lane-next:hover .manhole-badge {
-  transform: translateY(-5px) scale(1.05);
+  transform: translateY(-4px) scale(1.04);
 }
 
 .theme-highway .lane-bust .manhole-badge {
@@ -1457,7 +1924,9 @@ select {
   left: 0;
   z-index: 20;
   pointer-events: none;
-  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+  backface-visibility: hidden;
+  transition: transform 0.36s cubic-bezier(0.25, 0.85, 0.35, 1);
 }
 
 .theme-highway .chicken-track {
@@ -1465,9 +1934,8 @@ select {
 }
 
 .theme-highway .chicken-svg {
-  filter:
-    drop-shadow(0 5px 4px rgba(0, 0, 0, 0.36))
-    drop-shadow(6px 14px 12px rgba(0, 0, 0, 0.42));
+  will-change: transform;
+  filter: drop-shadow(4px 10px 7px rgba(0, 0, 0, 0.44));
 }
 
 .theme-highway .chicken-shadow {
@@ -1569,27 +2037,27 @@ select {
   animation: nervousGlance 4.2s infinite ease-in-out;
 }
 
-/* ----- HOPPING (squash -> leap + rapid wing flap + alternating legs + dust!) ----- */
+/* ----- HOPPING (silky parabolic leap -> cushioned landing!) ----- */
 .chicken-hopping .chicken-svg {
-  animation: hopArc 0.42s cubic-bezier(0.28, 0.84, 0.42, 1);
+  animation: hopArc 0.38s linear both;
 }
 .chicken-hopping .chicken-shadow {
-  animation: shadowLeap 0.42s ease-out;
+  animation: shadowLeap 0.38s ease-in-out both;
 }
 .chicken-hopping .chk-wing-rig {
   animation: wingFlapFast 0.13s infinite alternate ease-in-out;
 }
 .chicken-hopping .chk-leg-front {
-  animation: strideFront 0.21s infinite alternate ease-in-out;
+  animation: strideFront 0.18s infinite alternate ease-in-out;
 }
 .chicken-hopping .chk-leg-back {
-  animation: strideBack 0.21s infinite alternate ease-in-out;
+  animation: strideBack 0.18s infinite alternate ease-in-out;
 }
 .chicken-hopping .chk-comb {
-  animation: combBounce 0.42s ease-out;
+  animation: combBounce 0.38s ease-in-out both;
 }
 .chicken-hopping .chk-tail {
-  animation: tailFlick 0.42s ease-out;
+  animation: tailFlick 0.38s ease-in-out both;
 }
 
 /* ----- WIN / CASH OUT (ecstatic flapping bounce!) ----- */
@@ -1609,12 +2077,14 @@ select {
   animation: combJiggle 0.56s infinite ease-in-out;
 }
 
-/* ----- ROASTED / BUST (Dungeon sizzle + Highway knocked-sideways crash!) ----- */
+/* ----- ROASTED / BUST (Dungeon panic leap -> char -> sizzle + Highway crash!) ----- */
 .chicken-roasted .chicken-svg {
-  animation: sizzle 0.13s infinite alternate;
+  animation: roastPanic 0.48s cubic-bezier(0.22, 0.9, 0.35, 1) forwards, sizzle 0.09s 0.48s infinite alternate;
+  filter: drop-shadow(0 0 18px rgba(249, 115, 22, 0.85)) drop-shadow(4px 10px 7px rgba(0, 0, 0, 0.6));
 }
 .chicken-roasted .chk-wing-rig {
-  transform: rotate(-18deg);
+  animation: wingFlapFast 0.11s 4 alternate ease-in-out;
+  transform: rotate(-22deg);
 }
 
 .chicken-roadkill {
@@ -1623,6 +2093,7 @@ select {
 
 .chicken-roadkill .chicken-svg {
   animation: roadkillKnock 0.28s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+  filter: drop-shadow(4px 10px 7px rgba(0, 0, 0, 0.55));
 }
 
 .chicken-roadkill .chicken-shadow {
@@ -1690,17 +2161,19 @@ select {
 
 .roast-smoke {
   position: absolute;
-  top: -36px;
+  top: -54px;
   left: 50%;
   transform: translateX(-50%);
-  width: 120px;
-  height: 70px;
+  width: 148px;
+  height: 98px;
   pointer-events: none;
-  z-index: 3;
+  z-index: 6;
 }
-.smoke { opacity: 0; animation: smokeRise 1.6s infinite ease-out; }
-.smoke.s2 { animation-delay: 0.45s; }
-.smoke.s3 { animation-delay: 0.9s; }
+.smoke { opacity: 0; animation: smokeRise 1.7s infinite ease-out; }
+.smoke.s2 { animation-delay: 0.34s; }
+.smoke.s3 { animation-delay: 0.68s; }
+.smoke.s4 { animation-delay: 1.02s; }
+.smoke.s5 { animation-delay: 1.36s; }
 
 /* Hop dust puffs */
 .dust-puffs {
@@ -1749,69 +2222,104 @@ select {
 .f6 { left: 52px; top: 30px; --dx: -28px; --dy: -72px; animation-delay: 0.08s; }
 
 /* ===========================
-   COMPACT BOTTOM CONSOLE (matches Image 3!)
+   3D ARCADE DASHBOARD CONSOLE
    =========================== */
 .control-console {
-  padding: 14px 20px 18px;
-  background: #1b1e2c;
+  padding: clamp(8px, 1.5vh, 14px) clamp(10px, 2vw, 18px) clamp(10px, 1.8vh, 18px);
+  background:
+    linear-gradient(180deg, #15181e 0%, #0e1014 100%);
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: inset 0 6px 14px rgba(0, 0, 0, 0.55);
 }
 
 .console-inner {
+  width: 100%;
   max-width: 1240px;
   margin: 0 auto;
-  padding: 12px 16px;
-  border-radius: 18px;
-  background: #272c40;
-  border: 1px solid rgba(255, 255, 255, 0.09);
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  padding: clamp(10px, 1.5vw, 14px) clamp(12px, 1.8vw, 18px);
+  border-radius: clamp(14px, 2vw, 20px);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.07) 0%, transparent 18%),
+    linear-gradient(180deg, #2b303a 0%, #20242c 55%, #181b21 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.45),
+    0 6px 0 #0b0c10,
+    0 18px 34px rgba(0, 0, 0, 0.65);
   display: grid;
-  grid-template-columns: 270px 1fr 310px;
+  grid-template-columns: minmax(220px, 274px) minmax(260px, 1fr) minmax(240px, 316px);
   align-items: center;
-  gap: 18px;
+  gap: clamp(10px, 1.6vw, 20px);
+}
+
+.console-bet,
+.console-diff,
+.console-actions {
+  min-width: 0;
 }
 
 .console-bet {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
 }
 
 .bet-stepper-row {
   display: grid;
-  grid-template-columns: 48px 1fr 48px;
-  gap: 6px;
+  grid-template-columns: minmax(38px, 50px) minmax(0, 1fr) minmax(38px, 50px);
+  gap: 7px;
   align-items: center;
 }
 
+/* Tactile solid 3D keycaps */
 .mini-cap {
   height: 36px;
-  border-radius: 8px;
-  border: none;
-  background: #3b425e;
-  color: #e2e8f0;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #363d4c;
+  color: #f1f5f9;
   font-size: 0.72rem;
   font-weight: 800;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
   cursor: pointer;
+  box-shadow: 0 3px 0 #111318;
+  transition: transform 0.08s ease, filter 0.12s ease;
 }
 
-.mini-cap:hover:not(:disabled) { background: #4c5578; }
-.mini-cap:disabled { opacity: 0.45; cursor: not-allowed; }
+.mini-cap:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
 
+.mini-cap:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #111318;
+}
+
+.mini-cap:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Deep recessed digital readout well */
 .bet-value-box {
   height: 36px;
-  padding: 0 10px;
-  border-radius: 8px;
-  background: #1b1f2f;
-  border: 1px solid rgba(255, 255, 255, 0.09);
+  padding: 0 12px;
+  border-radius: 9px;
+  background: linear-gradient(180deg, #0c0e12 0%, #14171d 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.08);
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .bet-cur {
-  font-weight: 800;
+  font-weight: 900;
   color: #facc15;
+  text-shadow: 0 0 8px rgba(250, 204, 21, 0.45);
 }
 
 .bet-value-box input {
@@ -1819,8 +2327,8 @@ select {
   background: transparent;
   border: none;
   outline: none;
-  color: #ffffff;
-  font-size: 1rem;
+  color: #fefce8;
+  font-size: 1.02rem;
   font-weight: 800;
   text-align: center;
   font-variant-numeric: tabular-nums;
@@ -1828,30 +2336,46 @@ select {
 
 .chip-strip {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 6px;
 }
 
+/* Solid poker-chip pills */
 .chip-pill {
   height: 28px;
-  border-radius: 7px;
-  border: 1px solid rgba(255, 255, 255, 0.07);
-  background: #333a54;
-  color: #cbd5e1;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #2c323f;
+  color: #d8dee9;
   font-size: 0.76rem;
-  font-weight: 700;
+  font-weight: 800;
   cursor: pointer;
+  box-shadow: 0 2px 0 #101217;
+  transition: transform 0.08s ease, filter 0.12s ease, border-color 0.12s ease;
 }
 
-.chip-pill:hover:not(:disabled) { background: #414969; }
+.chip-pill:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.chip-pill:active:not(:disabled) {
+  transform: translateY(1px);
+  box-shadow: 0 1px 0 #101217;
+}
+
 .chip-pill.chip-selected {
-  background: #4f5980;
-  border-color: #facc15;
+  background: #463b1c;
+  border: 1.5px solid #facc15;
   color: #fef08a;
+  box-shadow: 0 2px 0 #713f12;
 }
-.chip-pill:disabled { opacity: 0.45; cursor: not-allowed; }
 
-/* Center Difficulty segmented selector */
+.chip-pill:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+/* Center Difficulty recessed 3D track */
 .console-diff {
   display: flex;
   flex-direction: column;
@@ -1862,58 +2386,96 @@ select {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 0.78rem;
-  color: #9aa5c4;
+  gap: 6px;
+  font-size: clamp(0.68rem, 1.1vw, 0.79rem);
+  color: #9ca3af;
+  white-space: nowrap;
 }
 
 .diff-title {
   font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
 .diff-chance strong {
-  color: #e2e8f0;
+  color: #fde047;
+  font-weight: 800;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.65);
 }
 
 .diff-segmented {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 4px;
-  padding: 4px;
-  border-radius: 10px;
-  background: #1b1f2f;
-  border: 1px solid rgba(255, 255, 255, 0.07);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 5px;
+  padding: 5px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #0c0e12 0%, #14171e 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.85),
+    0 1px 0 rgba(255, 255, 255, 0.08);
 }
 
 .seg-btn {
   height: 38px;
-  border: none;
-  border-radius: 7px;
+  min-width: 0;
+  padding: 0 4px;
+  border: 1px solid transparent;
+  border-radius: 8px;
   background: transparent;
-  color: #9aa5c4;
-  font-size: 0.84rem;
+  color: #9aa5b8;
+  font-size: clamp(0.7rem, 1.1vw, 0.84rem);
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   cursor: pointer;
-  transition: background 0.14s, color 0.14s;
+  transition: background 0.14s, color 0.14s, box-shadow 0.14s, transform 0.08s;
 }
 
-.seg-btn:hover:not(:disabled) {
-  color: #ffffff;
-  background: rgba(255, 255, 255, 0.06);
+.seg-btn:hover:not(:disabled):not(.seg-active) {
+  color: #f8fafc;
+  background: rgba(255, 255, 255, 0.07);
 }
 
 .seg-btn.seg-active {
-  background: #464f72;
   color: #ffffff;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 2px 6px rgba(0, 0, 0, 0.35);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
+  border-color: rgba(255, 255, 255, 0.2);
+  background: #434c5e;
+  box-shadow: 0 3px 0 #14171f;
+}
+
+.seg-btn.seg-easy.seg-active {
+  background: #16a34a;
+  border-color: rgba(220, 252, 231, 0.35);
+  box-shadow: 0 3px 0 #14532d;
+}
+
+.seg-btn.seg-medium.seg-active {
+  background: #2563eb;
+  border-color: rgba(219, 234, 254, 0.35);
+  box-shadow: 0 3px 0 #1e3a8a;
+}
+
+.seg-btn.seg-hard.seg-active {
+  background: #ea580c;
+  border-color: rgba(255, 237, 213, 0.35);
+  box-shadow: 0 3px 0 #7c2d12;
 }
 
 .seg-btn.seg-hardcore.seg-active {
-  background: linear-gradient(180deg, #b91c1c, #7f1d1d);
+  background: #dc2626;
+  border-color: rgba(254, 226, 226, 0.35);
+  box-shadow: 0 3px 0 #7f1d1d;
 }
 
-.seg-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.seg-btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
 
-/* Glossy 3D Arcade Buttons (Gold CASH OUT + Vibrant Green GO!) */
+/* Glossy 3D Arcade Buttons (Gold CASH OUT + Vibrant Green GO / PLAY) */
 .console-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -1925,9 +2487,10 @@ select {
 }
 
 .arcade-btn {
+  position: relative;
   height: 68px;
-  border: none;
-  border-radius: 13px;
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: 15px;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1935,13 +2498,13 @@ select {
   gap: 1px;
   cursor: pointer;
   font-family: var(--font-display);
-  transition: transform 0.08s ease, filter 0.12s ease;
+  transition: transform 0.08s ease, filter 0.12s ease, box-shadow 0.08s ease;
 }
 
 .arcade-main {
-  font-size: 1.28rem;
+  font-size: 1.32rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.04em;
   line-height: 1.05;
 }
 
@@ -1949,27 +2512,23 @@ select {
   font-family: var(--font-sans);
   font-size: 0.78rem;
   font-weight: 800;
-  opacity: 0.92;
+  opacity: 0.94;
   font-variant-numeric: tabular-nums;
 }
 
 .arcade-green {
-  background: linear-gradient(180deg, #5ee376 0%, #2fc952 55%, #1aa63c 100%);
+  background: #22c55e;
+  border-color: rgba(220, 252, 231, 0.42);
   color: #ffffff;
-  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.25);
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.45),
-    0 5px 0 #146c2b,
-    0 10px 22px rgba(47, 201, 82, 0.35);
+  text-shadow: 0 1px 0 rgba(5, 46, 22, 0.5);
+  box-shadow: 0 5px 0 #15803d;
 }
 
 .arcade-gold {
-  background: linear-gradient(180deg, #fde047 0%, #f5b91a 60%, #d99106 100%);
+  background: #f5b91a;
+  border-color: rgba(254, 249, 195, 0.5);
   color: #291702;
-  box-shadow:
-    inset 0 2px 0 rgba(255, 255, 255, 0.55),
-    0 5px 0 #925c05,
-    0 10px 22px rgba(245, 185, 26, 0.32);
+  box-shadow: 0 5px 0 #a16207;
 }
 
 .arcade-btn:hover:not(:disabled) {
@@ -1979,11 +2538,11 @@ select {
 
 .arcade-btn:active:not(:disabled) {
   transform: translateY(3px);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.35);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
 }
 
 .arcade-btn:disabled {
-  opacity: 0.42;
+  opacity: 0.45;
   cursor: not-allowed;
   transform: none;
 }
@@ -2122,7 +2681,7 @@ select {
 }
 
 .btn-secondary { background: #333a54; color: #ffffff; border: 1px solid var(--border); }
-.btn-primary-sm { background: linear-gradient(180deg, #fde047, #f59e0b); color: #291602; border: none; }
+.btn-primary-sm { background: #f59e0b; color: #291602; border: none; }
 .btn-link, .btn-link-sm { background: transparent; border: none; color: var(--gold); font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 0; }
 
 .inline-alert { margin: 10px 18px 0; padding: 9px 12px; border-radius: 10px; font-size: 0.83rem; display: flex; align-items: center; gap: 6px; }
@@ -2239,18 +2798,21 @@ select {
 }
 
 @keyframes hopArc {
-  0% { transform: translateY(0) scaleY(0.86) scaleX(1.1); }
-  30% { transform: translateY(-46px) scaleY(1.08) scaleX(0.95) rotate(-5deg); }
-  60% { transform: translateY(-54px) scaleY(1.02) rotate(3deg); }
-  84% { transform: translateY(2px) scaleY(0.9) scaleX(1.08); }
-  100% { transform: translateY(0) scaleY(1) scaleX(1); }
+  0%   { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
+  12%  { transform: translate3d(0, 3px, 0) scale(1.07, 0.91) rotate(1deg); }
+  32%  { transform: translate3d(0, -32px, 0) scale(0.95, 1.07) rotate(-4deg); }
+  50%  { transform: translate3d(0, -48px, 0) scale(1, 1.01) rotate(0deg); }
+  68%  { transform: translate3d(0, -30px, 0) scale(0.97, 1.04) rotate(3deg); }
+  86%  { transform: translate3d(0, 2px, 0) scale(1.06, 0.92) rotate(0deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1, 1) rotate(0deg); }
 }
 
 @keyframes shadowLeap {
-  0% { transform: translateX(-50%) scale(1.08); opacity: 0.48; }
-  45% { transform: translateX(-50%) scale(0.55); opacity: 0.22; }
-  85% { transform: translateX(-50%) scale(1.06); opacity: 0.5; }
-  100% { transform: translateX(-50%) scale(1); opacity: 0.45; }
+  0%   { transform: translateX(-50%) scale(1); opacity: 0.46; }
+  12%  { transform: translateX(-50%) scale(1.08); opacity: 0.52; }
+  50%  { transform: translateX(-50%) scale(0.58); opacity: 0.22; }
+  86%  { transform: translateX(-50%) scale(1.06); opacity: 0.5; }
+  100% { transform: translateX(-50%) scale(1); opacity: 0.46; }
 }
 
 @keyframes dustPuff {
@@ -2295,8 +2857,39 @@ select {
 }
 
 @keyframes emberRise {
-  0% { transform: translateY(0) scale(1); opacity: 1; }
-  100% { transform: translateY(-180px) scale(0.3); opacity: 0; }
+  0% { transform: translate3d(0, 0, 0) scale(1); opacity: 1; }
+  50% { transform: translate3d(var(--ex, 10px), -105px, 0) scale(0.85); opacity: 0.95; }
+  100% { transform: translate3d(calc(var(--ex, 10px) * -0.5), -215px, 0) scale(0.2); opacity: 0; }
+}
+
+@keyframes flameLickA {
+  0%   { transform: scale(1, 0.92) skewX(-3deg); }
+  50%  { transform: scale(1.04, 1.08) skewX(3deg); }
+  100% { transform: scale(0.96, 1.02) skewX(-2deg); }
+}
+
+@keyframes flameLickB {
+  0%   { transform: scale(0.95, 0.9) skewX(4deg); }
+  50%  { transform: scale(1.06, 1.1) skewX(-4deg); }
+  100% { transform: scale(0.98, 0.96) skewX(2deg); }
+}
+
+@keyframes flameLickC {
+  0%   { transform: scale(0.92, 0.88); opacity: 0.88; }
+  100% { transform: scale(1.07, 1.14); opacity: 1; }
+}
+
+@keyframes fireGlowPulse {
+  0%   { opacity: 0.78; transform: translateX(-50%) scale(0.94); }
+  100% { opacity: 1;    transform: translateX(-50%) scale(1.06); }
+}
+
+@keyframes roastPanic {
+  0%   { transform: translate3d(0, 0, 0) scale(1); }
+  28%  { transform: translate3d(0, -34px, 0) scale(0.95, 1.1) rotate(-10deg); }
+  55%  { transform: translate3d(2px, -16px, 0) scale(1.05, 0.94) rotate(8deg); }
+  82%  { transform: translate3d(-2px, 4px, 0) scale(1.08, 0.88) rotate(-4deg); }
+  100% { transform: translate3d(0, 0, 0) scale(1.02, 0.94) rotate(0deg); }
 }
 
 @keyframes float {
@@ -2325,8 +2918,8 @@ select {
 }
 
 @keyframes carTrafficFlow {
-  0% { transform: translateX(-50%) translateY(-210px); }
-  100% { transform: translateX(-50%) translateY(600px); }
+  0% { transform: translate3d(-50%, -210px, 0); }
+  100% { transform: translate3d(-50%, 620px, 0); }
 }
 
 @keyframes carBrake {
@@ -2392,11 +2985,41 @@ select {
 /* Responsive */
 @media (max-width: 1080px) {
   .console-inner {
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: minmax(220px, 0.9fr) minmax(0, 1.1fr);
+    gap: 12px;
   }
   .console-actions {
     grid-column: 1 / -1;
   }
+  .arcade-btn {
+    height: 58px;
+  }
+}
+
+/* Landscape phone / short wide screen: compact single-row console! */
+@media (max-height: 500px) and (min-width: 521px) {
+  .control-console {
+    padding: 5px 10px 7px;
+  }
+  .console-inner {
+    grid-template-columns: minmax(170px, 210px) minmax(0, 1fr) minmax(170px, 220px);
+    padding: 7px 10px;
+    gap: 10px;
+    border-radius: 12px;
+  }
+  .console-actions {
+    grid-column: auto;
+    gap: 6px;
+  }
+  .console-bet { gap: 4px; }
+  .console-diff { gap: 3px; }
+  .mini-cap, .bet-value-box { height: 28px; }
+  .chip-pill { height: 22px; font-size: 0.68rem; }
+  .diff-segmented { padding: 2px; gap: 2px; }
+  .seg-btn { height: 28px; font-size: 0.68rem; }
+  .arcade-btn { height: 48px; border-radius: 10px; }
+  .arcade-main { font-size: 0.96rem; }
+  .arcade-sub { font-size: 0.66rem; }
 }
 
 @media (max-width: 768px) {
@@ -2405,20 +3028,16 @@ select {
     gap: 8px;
   }
   .brand-logo {
-    font-size: 1.18rem;
+    font-size: 1.2rem;
+    gap: 5px;
   }
   .logo-egg {
-    width: 15px;
-    height: 20px;
-    border-width: 2px;
-  }
-  .logo-r {
-    margin-left: 5px;
+    width: 17px;
+    height: 22px;
   }
   .logo-badge-2 {
     font-size: 0.76rem;
     padding: 1px 6px;
-    margin-left: 5px;
   }
   /* Collapse labels gracefully on tablet so EVERYTHING stays on 1 clean row! */
   .ts-label,
@@ -2496,8 +3115,11 @@ select {
     width: 72px;
   }
   .road-barricade {
-    top: 98px;
+    bottom: 208px;
     width: 100px;
+  }
+  .car-stopped-behind {
+    bottom: 272px;
   }
   .manhole-badge,
   .manhole-coin {
@@ -2538,40 +3160,67 @@ select {
     min-height: 0;
     overflow: hidden;
   }
-  /* Clean symmetrical 2-row compact header for phones (zero overflow even at 309px!) */
+  /* Clean single-row header on phones: Logo | Wallet + Hamburger */
   .top-bar {
-    flex-direction: column;
-    align-items: stretch;
-    padding: 4px 8px;
-    gap: 4px;
+    flex-direction: row;
+    align-items: center;
+    min-height: 44px;
+    padding: 6px 8px;
+    gap: 8px;
     flex-shrink: 0;
   }
   .top-row-main {
     width: 100%;
     justify-content: space-between;
-    gap: 8px;
+    gap: 6px;
+  }
+  .mobile-top-right {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+  }
+  .header-controls {
+    display: none;
+  }
+  /* Variant toggle floats outside navbar on top-right of game board */
+  .theme-switch.mobile-theme-float {
+    display: inline-flex;
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    height: 30px;
+    padding: 2px;
+    z-index: 30;
+    background: #101319;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: 0 3px 0 #090a0d, 0 6px 14px rgba(0, 0, 0, 0.45);
+  }
+  .mobile-theme-float button {
+    height: 24px;
+    padding: 0 9px;
   }
   .brand-logo {
     font-size: 1.05rem;
+    gap: 4px;
   }
   .logo-egg {
-    width: 13px;
-    height: 18px;
-    border-width: 1.8px;
+    width: 15px;
+    height: 19px;
   }
   .logo-badge-2 {
     font-size: 0.68rem;
-    padding: 0 5px;
+    padding: 1px 5px;
     border-width: 1.5px;
   }
-  .wallet-desktop-slot {
+  .wallet-pill.wallet-desktop-slot {
     display: none;
   }
-  .wallet-mobile-slot {
+  .wallet-pill.wallet-mobile-slot {
     display: inline-flex;
     height: 28px;
-    padding: 0 4px;
-    gap: 4px;
+    padding: 0 9px 0 4px;
+    gap: 5px;
   }
   .wallet-mobile-slot strong {
     font-size: 0.76rem;
@@ -2605,21 +3254,15 @@ select {
     display: inline;
   }
   .utility-bar {
-    height: 28px;
-    padding: 2px;
+    display: none;
   }
-  .util-btn {
-    height: 22px;
-    min-width: 28px;
-    padding: 0 7px;
-  }
-  .util-help {
-    padding: 0 7px;
+  .mobile-menu-btn {
+    display: inline-flex;
   }
 
-  /* Compact horizontal outcome banner (never a giant circle!) */
+  /* Compact horizontal outcome banner (clear of floating variant switch!) */
   .result-banner {
-    top: 8px;
+    top: 46px;
     width: max-content;
     max-width: calc(100% - 20px);
     padding: 6px 14px;
@@ -2671,15 +3314,16 @@ select {
     height: 32px;
   }
   .dungeon-arch-start {
-    bottom: 30px;
+    bottom: 32px;
     left: 12px;
     right: 12px;
     height: 76px;
-    border-width: 3px;
+    border-width: 4px;
   }
   .theme-dungeon .lane-divider {
     bottom: 32px;
-    border-right-width: 3px;
+    width: 6px;
+    right: -3px;
   }
   .spotlight-beam {
     bottom: 32px;
@@ -2693,22 +3337,19 @@ select {
   .golden-chicken-coin {
     width: 68px;
     height: 68px;
-    padding: 5px;
-    border-width: 2.5px;
-    box-shadow: 0 5px 0 rgba(0, 0, 0, 0.28), 0 8px 16px rgba(0, 0, 0, 0.3);
+    padding: 6px;
+    border-width: 2px;
   }
   .medallion-inner,
   .coin-inner {
-    border-width: 1.5px;
+    border-width: 2px;
     padding: 2px;
   }
   .medallion-text {
     font-size: 0.82rem;
     text-shadow:
-      -1.5px -1.5px 0 #1e2235,
-       1.5px -1.5px 0 #1e2235,
-      -1.5px  1.5px 0 #1e2235,
-       1.5px  1.5px 0 #1e2235;
+      0 1.5px 0 #090a0e,
+      0 3px 5px rgba(0, 0, 0, 0.72);
   }
   .next-ring {
     inset: -5px;
@@ -2735,13 +3376,10 @@ select {
   }
   .fire-eruption {
     bottom: 32px;
-    width: 66px;
+    width: 82px;
   }
-  .fire-live { height: 132px; }
-  .fire-hint { height: 74px; }
-  .f-red { width: 64px; }
-  .f-orange { width: 46px; }
-  .f-yellow { width: 28px; }
+  .fire-live { height: 148px; }
+  .fire-hint { width: 68px; height: 82px; }
 
   .chicken-track {
     bottom: 22px;
@@ -2761,18 +3399,18 @@ select {
 
   /* Highway mobile sizing */
   .theme-highway .lane-divider {
-    width: 4px;
-    right: -2px;
+    width: 6px;
+    right: -3px;
   }
   .highway-car {
     width: 58px;
   }
   .road-barricade {
-    top: 72px;
+    bottom: 158px;
     width: 78px;
   }
   .car-stopped-behind {
-    top: -14px;
+    bottom: 208px;
   }
   .car-slam-hit {
     bottom: 78px;
@@ -2815,12 +3453,29 @@ select {
   .manhole-coin {
     width: 64px;
     height: 64px;
-    border-width: 3.5px;
+    border-width: 2px;
   }
   .manhole-badge::before {
     inset: 4px;
     border-width: 1.5px;
   }
+  .manhole-badge::after {
+    inset: 8px;
+    border-width: 1.5px;
+  }
+  .theme-highway .lane-next .manhole-badge::before {
+    inset: 4px;
+  }
+  .theme-highway .lane-next .manhole-badge::after {
+    inset: 8px;
+  }
+  .grass-bush {
+    width: 48px;
+    height: 48px;
+  }
+  .bush-top-left { top: -14px; left: -16px; width: 52px; height: 52px; }
+  .bush-mid-left { top: 34%; left: -24px; width: 42px; height: 42px; }
+  .bush-bottom-left { bottom: -14px; left: -16px; width: 52px; height: 52px; }
   .theme-highway .start-pad {
     box-shadow:
       inset -2px 0 0 #f8fafc,
@@ -2867,64 +3522,84 @@ select {
     height: 36px;
   }
 
-  /* Compact thumb-friendly bottom console */
+  /* Fluid thumb-friendly bottom console across all mobile screen sizes */
   .control-console {
     flex-shrink: 0;
-    padding: 4px 6px 6px;
+    padding: clamp(4px, 0.9dvh, 8px) clamp(6px, 2vw, 10px) clamp(6px, 1.2dvh, 10px);
   }
   .console-inner {
-    padding: 8px;
-    border-radius: 14px;
-    gap: 6px;
+    grid-template-columns: 1fr;
+    padding: clamp(7px, 2vw, 11px);
+    border-radius: clamp(12px, 3vw, 16px);
+    gap: clamp(5px, 1dvh, 8px);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.16),
+      0 3px 0 #0b0c10,
+      0 8px 18px rgba(0, 0, 0, 0.58);
   }
   .console-bet {
-    gap: 5px;
+    gap: clamp(4px, 0.8dvh, 6px);
   }
   .bet-stepper-row {
-    grid-template-columns: 42px 1fr 42px;
+    grid-template-columns: minmax(38px, 46px) minmax(0, 1fr) minmax(38px, 46px);
     gap: 5px;
   }
   .mini-cap,
   .bet-value-box {
-    height: 30px;
+    height: clamp(29px, 4.8dvh, 36px);
+  }
+  .mini-cap {
+    font-size: clamp(0.64rem, 2.5vw, 0.72rem);
+    padding: 0 2px;
+  }
+  .bet-value-box {
+    padding: 0 8px;
   }
   .bet-value-box input {
-    font-size: 0.9rem;
+    min-width: 0;
+    font-size: clamp(0.86rem, 3.6vw, 0.98rem);
   }
   .chip-strip {
-    gap: 5px;
-  }
-  .chip-pill {
-    height: 24px;
-    font-size: 0.7rem;
-  }
-  .console-diff {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 4px;
   }
+  .chip-pill {
+    height: clamp(23px, 3.8dvh, 28px);
+    font-size: clamp(0.64rem, 2.6vw, 0.74rem);
+    padding: 0 2px;
+  }
+  .console-diff {
+    gap: clamp(3px, 0.7dvh, 6px);
+  }
   .diff-head-row {
-    font-size: 0.7rem;
+    font-size: clamp(0.62rem, 2.6vw, 0.74rem);
+    gap: 6px;
   }
   .diff-segmented {
     padding: 2px;
     gap: 2px;
   }
   .seg-btn {
-    height: 30px;
-    font-size: 0.72rem;
-    padding: 0 3px;
+    height: clamp(28px, 4.6dvh, 35px);
+    font-size: clamp(0.62rem, 2.7vw, 0.76rem);
+    padding: 0 2px;
   }
   .console-actions {
-    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(6px, 2vw, 10px);
   }
   .arcade-btn {
-    height: 48px;
+    height: clamp(44px, 7.6dvh, 56px);
     border-radius: 11px;
+    padding: 0 6px;
   }
   .arcade-main {
-    font-size: 1.02rem;
+    font-size: clamp(0.92rem, 3.8vw, 1.1rem);
+    white-space: nowrap;
   }
   .arcade-sub {
-    font-size: 0.7rem;
+    font-size: clamp(0.64rem, 2.6vw, 0.74rem);
+    white-space: nowrap;
   }
 }
 
@@ -2961,10 +3636,15 @@ select {
     width: 34px;
     height: 34px;
     box-shadow:
-      inset -3px -5px 7px rgba(5, 46, 22, 0.5),
-      inset 2px 3px 5px rgba(255, 255, 255, 0.28),
-      3px 6px 0 rgba(10, 42, 18, 0.36),
-      6px 10px 10px rgba(0, 0, 0, 0.32);
+      inset -4px -6px 9px rgba(2, 24, 10, 0.58),
+      inset 2px 3px 5px rgba(255, 255, 255, 0.32),
+      4px 7px 8px rgba(5, 28, 6, 0.58),
+      1px 2px 3px rgba(0, 0, 0, 0.42);
+  }
+  .theme-highway .lane-divider,
+  .theme-dungeon .lane-divider {
+    width: 5px;
+    right: -2.5px;
   }
   .tree-a { top: 20px; left: 6px; }
   .tree-b { bottom: 20px; left: 6px; width: 32px; height: 32px; }
@@ -3004,6 +3684,10 @@ select {
     width: 50px;
   }
   .road-barricade {
+    bottom: 146px;
     width: 66px;
+  }
+  .car-stopped-behind {
+    bottom: 190px;
   }
 }

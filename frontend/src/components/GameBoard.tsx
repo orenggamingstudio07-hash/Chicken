@@ -30,6 +30,110 @@ function useBoardMetrics() {
   return metrics;
 }
 
+function RealisticFlame({ live }: { live: boolean }) {
+  return (
+    <div className={`fire-eruption ${live ? 'fire-live' : 'fire-hint'}`} aria-hidden="true">
+      <div className="fire-ambient-glow" />
+      {live && <div className="fire-blast-ring" />}
+      <svg className="flame-svg" viewBox="0 0 140 240" preserveAspectRatio="xMidYMax meet">
+        <defs>
+          <linearGradient id="flameOuterRed" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#991b1b" />
+            <stop offset="38%" stopColor="#dc2626" />
+            <stop offset="78%" stopColor="#ea580c" stopOpacity="0.92" />
+            <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="flameMidOrange" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#ea580c" />
+            <stop offset="46%" stopColor="#f97316" />
+            <stop offset="86%" stopColor="#facc15" stopOpacity="0.95" />
+            <stop offset="100%" stopColor="#fef08a" stopOpacity="0" />
+          </linearGradient>
+          <linearGradient id="flameCoreYellow" x1="0" y1="1" x2="0" y2="0">
+            <stop offset="0%" stopColor="#ffffff" />
+            <stop offset="32%" stopColor="#fef9c3" />
+            <stop offset="72%" stopColor="#fde047" />
+            <stop offset="100%" stopColor="#f59e0b" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {/* Outer whipping crimson tongues */}
+        <path
+          className="flame-tongue ft-outer"
+          d="M14 238 C8 198 20 172 16 142 C28 158 32 138 28 106 C42 126 48 92 44 58 C58 84 68 48 70 10 C82 54 90 90 100 62 C100 98 112 122 120 96 C118 134 134 152 124 184 C132 206 130 226 126 238 Z"
+          fill="url(#flameOuterRed)"
+        />
+        {/* Secondary side dancing tongues */}
+        <path
+          className="flame-tongue ft-mid-l"
+          d="M22 238 C16 204 30 182 26 154 C38 172 44 140 50 96 C58 132 64 114 70 72 C76 112 86 134 94 108 C98 148 112 174 118 150 C122 186 124 214 118 238 Z"
+          fill="url(#flameMidOrange)"
+        />
+        {/* Bright golden licking inner core */}
+        <path
+          className="flame-tongue ft-core"
+          d="M38 238 C34 212 46 190 48 164 C56 180 62 150 69 112 C78 148 86 176 92 158 C96 186 106 206 102 238 Z"
+          fill="url(#flameCoreYellow)"
+        />
+        {/* White-hot furnace jet base */}
+        <path
+          className="flame-tongue ft-jet"
+          d="M48 238 C48 216 58 198 70 166 C82 198 92 216 92 238 Z"
+          fill="#fefce8"
+          opacity="0.95"
+        />
+      </svg>
+      {live && (
+        <div className="embers">
+          <i /><i /><i /><i /><i /><i /><i /><i />
+        </div>
+      )}
+    </div>
+  );
+}
+
+function GrassBush({ className }: { className: string }) {
+  return (
+    <svg className={`grass-bush ${className}`} viewBox="0 0 110 110" aria-hidden="true">
+      <defs>
+        <radialGradient id="bushLeafDark" cx="35%" cy="30%" r="72%">
+          <stop offset="0%" stopColor="#65a30d" />
+          <stop offset="55%" stopColor="#3f6212" />
+          <stop offset="100%" stopColor="#14532d" />
+        </radialGradient>
+        <radialGradient id="bushLeafMid" cx="32%" cy="28%" r="72%">
+          <stop offset="0%" stopColor="#bef264" />
+          <stop offset="48%" stopColor="#65a30d" />
+          <stop offset="100%" stopColor="#166534" />
+        </radialGradient>
+        <radialGradient id="bushLeafTop" cx="30%" cy="25%" r="72%">
+          <stop offset="0%" stopColor="#ecfccb" />
+          <stop offset="45%" stopColor="#84cc16" />
+          <stop offset="100%" stopColor="#3f6212" />
+        </radialGradient>
+      </defs>
+      {/* Base canopy cluster */}
+      <circle cx="28" cy="58" r="24" fill="url(#bushLeafDark)" />
+      <circle cx="58" cy="70" r="26" fill="url(#bushLeafDark)" />
+      <circle cx="56" cy="34" r="24" fill="url(#bushLeafDark)" />
+      <circle cx="26" cy="30" r="20" fill="url(#bushLeafDark)" />
+      <circle cx="78" cy="52" r="20" fill="url(#bushLeafDark)" />
+      {/* Mid foliage puffs */}
+      <circle cx="34" cy="48" r="18" fill="url(#bushLeafMid)" />
+      <circle cx="54" cy="56" r="18" fill="url(#bushLeafMid)" />
+      <circle cx="52" cy="28" r="16" fill="url(#bushLeafMid)" />
+      <circle cx="22" cy="74" r="15" fill="url(#bushLeafMid)" />
+      <circle cx="72" cy="64" r="14" fill="url(#bushLeafMid)" />
+      {/* Sunlit top leaf tips */}
+      <circle cx="30" cy="38" r="10" fill="url(#bushLeafTop)" />
+      <circle cx="48" cy="46" r="9" fill="url(#bushLeafTop)" />
+      <circle cx="46" cy="22" r="8" fill="url(#bushLeafTop)" />
+      <circle cx="22" cy="66" r="7" fill="url(#bushLeafTop)" />
+      <circle cx="64" cy="56" r="7" fill="url(#bushLeafTop)" />
+      <circle cx="36" cy="20" r="6" fill="url(#bushLeafTop)" />
+    </svg>
+  );
+}
+
 function formatMult(val: number): string {
   if (val >= 10000) return `${Math.round(val).toLocaleString('en-IN')}x`;
   if (val >= 1000) return `${val.toFixed(1)}x`;
@@ -37,11 +141,15 @@ function formatMult(val: number): string {
 }
 
 export function GameBoard() {
-  const { config, theme, selectedDifficulty, currentRound, hopping, banner, step, busy } = useGameStore();
+  const { config, theme, selectedDifficulty, currentRound, hopping, pendingSlot, banner, step, busy } = useGameStore();
   const scrollerRef = useRef<HTMLDivElement>(null);
   const { laneWidth: LANE_WIDTH, startWidth: START_WIDTH, finishWidth: FINISH_WIDTH } = useBoardMetrics();
   const [canScrollLeft, setCanScrollLeft] = useState(false);
   const [canScrollRight, setCanScrollRight] = useState(true);
+  const scrollRafRef = useRef<number | null>(null);
+  const scrollDelayRef = useRef<number | null>(null);
+  const edgeRafRef = useRef<number | null>(null);
+  const prevSlotRef = useRef<number>(0);
 
   const isHighway = theme === 'highway';
   const activeDiff = config?.difficulties.find(
@@ -58,7 +166,8 @@ export function GameBoard() {
   const bustLane = currentRound?.bustLane;
   const trapMap = currentRound?.trapMap;
 
-  const chickenSlot = isBusted && bustLane != null ? bustLane + 1 : isWonEgg ? totalLanes : currentStep;
+  const serverSlot = isBusted && bustLane != null ? bustLane + 1 : isWonEgg ? totalLanes : currentStep;
+  const chickenSlot = pendingSlot ?? serverSlot;
 
   const chickenLeftPx =
     chickenSlot === 0
@@ -73,37 +182,109 @@ export function GameBoard() {
         ? 'hopping'
         : 'idle';
 
-  const updateScrollEdges = () => {
-    const el = scrollerRef.current;
-    if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 4);
-    setCanScrollRight(el.scrollLeft + el.clientWidth < el.scrollWidth - 4);
+  const cancelCameraScroll = () => {
+    if (scrollDelayRef.current !== null) {
+      window.clearTimeout(scrollDelayRef.current);
+      scrollDelayRef.current = null;
+    }
+    if (scrollRafRef.current !== null) {
+      window.cancelAnimationFrame(scrollRafRef.current);
+      scrollRafRef.current = null;
+    }
   };
 
-  // Auto-scroll smoothly so chicken stays near the left edge (showing ~3 upcoming lanes on phone!)
+  const updateScrollEdges = () => {
+    if (edgeRafRef.current !== null) return;
+    edgeRafRef.current = window.requestAnimationFrame(() => {
+      edgeRafRef.current = null;
+      const el = scrollerRef.current;
+      if (!el) return;
+      const nextLeft = el.scrollLeft > 4;
+      const nextRight = el.scrollLeft + el.clientWidth < el.scrollWidth - 4;
+      setCanScrollLeft((prev) => (prev === nextLeft ? prev : nextLeft));
+      setCanScrollRight((prev) => (prev === nextRight ? prev : nextRight));
+    });
+  };
+
+  const animateScrollTo = (target: number, durationMs: number) => {
+    const el = scrollerRef.current;
+    if (!el) return;
+    const maxScroll = Math.max(0, el.scrollWidth - el.clientWidth);
+    const clampedTarget = Math.max(0, Math.min(maxScroll, target));
+    const start = el.scrollLeft;
+    const distance = clampedTarget - start;
+    if (Math.abs(distance) < 2) {
+      updateScrollEdges();
+      return;
+    }
+    const startTime = performance.now();
+    const tick = (now: number) => {
+      const t = Math.min(1, (now - startTime) / durationMs);
+      // Smooth easeInOutCubic so lanes start gliding gently and settle softly
+      const eased = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+      el.scrollLeft = start + distance * eased;
+      if (t < 1) {
+        scrollRafRef.current = window.requestAnimationFrame(tick);
+      } else {
+        scrollRafRef.current = null;
+        updateScrollEdges();
+      }
+    };
+    scrollRafRef.current = window.requestAnimationFrame(tick);
+  };
+
+  // Strict 2-phase choreography:
+  // 1) Chicken completes its silky-smooth hop on a 100% still road (0ms -> 380ms)
+  // 2) THEN lanes glide smoothly into place (400ms -> 740ms)
   useEffect(() => {
     const el = scrollerRef.current;
     if (!el) return;
+
+    cancelCameraScroll();
+
+    const prevSlot = prevSlotRef.current;
+    prevSlotRef.current = chickenSlot;
+
     const anchor = el.clientWidth <= 480 ? 0.22 : 0.28;
     const target = Math.max(0, chickenLeftPx - el.clientWidth * anchor);
-    el.scrollTo({ left: target, behavior: 'smooth' });
-    const t = window.setTimeout(updateScrollEdges, 360);
-    return () => window.clearTimeout(t);
-  }, [chickenLeftPx, currentRound?.roundId, selectedDifficulty, theme, LANE_WIDTH]);
+    const isForwardHop = chickenSlot > prevSlot && prevSlot >= 0 && chickenSlot > 0;
+    const delayMs = isForwardHop ? 400 : 0;
+    const panMs = isForwardHop ? 340 : 260;
+
+    if (delayMs > 0) {
+      scrollDelayRef.current = window.setTimeout(() => {
+        scrollDelayRef.current = null;
+        animateScrollTo(target, panMs);
+      }, delayMs);
+    } else {
+      animateScrollTo(target, panMs);
+    }
+
+    return cancelCameraScroll;
+  }, [chickenLeftPx, chickenSlot, currentRound?.roundId, selectedDifficulty, theme, LANE_WIDTH]);
 
   useEffect(() => {
     updateScrollEdges();
     window.addEventListener('resize', updateScrollEdges);
-    return () => window.removeEventListener('resize', updateScrollEdges);
+    return () => {
+      window.removeEventListener('resize', updateScrollEdges);
+      cancelCameraScroll();
+      if (edgeRafRef.current !== null) {
+        window.cancelAnimationFrame(edgeRafRef.current);
+      }
+    };
   }, [totalLanes, LANE_WIDTH]);
 
   const scrollBy = (delta: number) => {
-    scrollerRef.current?.scrollBy({ left: delta, behavior: 'smooth' });
+    const el = scrollerRef.current;
+    if (!el) return;
+    cancelCameraScroll();
+    animateScrollTo(el.scrollLeft + delta, 240);
   };
 
   return (
     <section
-      className={`board-shell theme-${theme} ${isBusted && isHighway ? 'board-shake' : ''}`}
+      className={`board-shell theme-${theme} ${isBusted ? 'board-shake' : ''}`}
       aria-label="Chicken Road game board"
     >
       {/* Mini progress bar pinned cleanly at top edge */}
@@ -144,7 +325,14 @@ export function GameBoard() {
         </div>
       )}
 
-      <div className="board-scroller" ref={scrollerRef} onScroll={updateScrollEdges}>
+      <div
+        className="board-scroller"
+        ref={scrollerRef}
+        onScroll={updateScrollEdges}
+        onPointerDown={cancelCameraScroll}
+        onWheel={cancelCameraScroll}
+        onTouchStart={cancelCameraScroll}
+      >
         <div
           className="corridor"
           style={{ width: `${START_WIDTH + totalLanes * LANE_WIDTH + FINISH_WIDTH}px` }}
@@ -153,6 +341,9 @@ export function GameBoard() {
           <div className="start-pad" style={{ width: `${START_WIDTH}px` }}>
             {isHighway ? (
               <div className="grass-decor" aria-hidden="true">
+                <GrassBush className="bush-top-left" />
+                <GrassBush className="bush-mid-left" />
+                <GrassBush className="bush-bottom-left" />
                 <div className="cartoon-tree tree-a" />
                 <div className="cartoon-tree tree-b" />
                 <div className="sidewalk-strip" />
@@ -196,6 +387,7 @@ export function GameBoard() {
             return (
               <div
                 key={idx}
+                data-lane-index={idx}
                 className={`lane ${stateClass}`}
                 style={{ width: `${LANE_WIDTH}px` }}
                 onClick={() => {
@@ -251,18 +443,9 @@ export function GameBoard() {
                       </div>
                     </div>
 
-                    {/* Roaring Fire Eruption */}
+                    {/* Roaring Multi-Tongued Fire Eruption */}
                     {(isBustHere || isRevealedTrap) && (
-                      <div className={`fire-eruption ${isBustHere ? 'fire-live' : 'fire-hint'}`} aria-hidden="true">
-                        <div className="flame-layer f-red" />
-                        <div className="flame-layer f-orange" />
-                        <div className="flame-layer f-yellow" />
-                        {isBustHere && (
-                          <div className="embers">
-                            <i /><i /><i /><i /><i />
-                          </div>
-                        )}
-                      </div>
+                      <RealisticFlame live={isBustHere} />
                     )}
                   </>
                 )}
@@ -345,6 +528,8 @@ export function GameBoard() {
             {isHighway && (
               <div className="finish-grass" aria-hidden="true">
                 <div className="checkered-strip" />
+                <GrassBush className="bush-top-right" />
+                <GrassBush className="bush-bottom-right" />
                 <div className="cartoon-tree tree-finish-a" />
                 <div className="cartoon-tree tree-finish-b" />
               </div>
@@ -385,7 +570,7 @@ export function GameBoard() {
           {/* Animated Hero Chicken */}
           <div
             className="chicken-track"
-            style={{ transform: `translateX(${chickenLeftPx}px)` }}
+            style={{ transform: `translate3d(${chickenLeftPx}px, 0, 0)` }}
           >
             <ChickenSprite mood={chickenMood} theme={theme} />
           </div>
