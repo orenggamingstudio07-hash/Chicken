@@ -11,10 +11,12 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
+import { sound } from './audio';
 import { ControlDeck } from './components/ControlDeck';
 import { FairnessModal } from './components/FairnessModal';
 import { GameBoard } from './components/GameBoard';
 import { HistoryDrawer } from './components/HistoryDrawer';
+import { LoadingScreen } from './components/LoadingScreen';
 import { RulesModal } from './components/RulesModal';
 import { useGameStore } from './store/useGameStore';
 
@@ -48,6 +50,10 @@ export function App() {
   useEffect(() => {
     void init();
   }, [init]);
+
+  useEffect(() => {
+    sound.startBgm(theme);
+  }, [theme]);
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -329,10 +335,7 @@ export function App() {
 
       <main className="main-stage">
         {loading ? (
-          <div className="loading-stage">
-            <Flame size={38} className="pulse-flame" />
-            <p>Loading Chicken Road…</p>
-          </div>
+          <LoadingScreen theme={theme} />
         ) : (
           <>
             {/* Mobile-only floating variant toggle outside navbar on right side */}

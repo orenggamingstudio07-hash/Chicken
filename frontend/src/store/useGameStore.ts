@@ -73,6 +73,7 @@ interface GameStore {
 }
 
 let hopTimer: number | null = null;
+const HOP_DURATION_MS = 220;
 
 /**
  * Detects real-time visual overlap between the chicken's target landing zone (manhole)
@@ -192,6 +193,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
   setTheme: (theme: GameTheme) => {
     sound.playClick();
+    sound.startBgm(theme);
     try {
       localStorage.setItem(THEME_KEY, theme);
     } catch {
@@ -212,12 +214,14 @@ export const useGameStore = create<GameStore>((set, get) => ({
     const active = get().currentRound?.status === 'IN_PROGRESS';
     if (active) return;
     sound.playClick();
+    sound.startBgm(get().theme);
     set({ selectedDifficulty: difficulty, currentRound: null, banner: null });
   },
 
   startRound: async () => {
-    const { busy, betAmount, selectedDifficulty } = get();
+    const { busy, betAmount, selectedDifficulty, theme } = get();
     if (busy) return;
+    sound.startBgm(theme);
     set({ busy: true, error: null, banner: null });
     try {
       const res = await api.startRound(betAmount, selectedDifficulty);
@@ -235,24 +239,30 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   step: async () => {
-    const { busy, currentRound } = get();
+    const { busy, currentRound, theme } = get();
     if (busy || !currentRound || currentRound.status !== 'IN_PROGRESS') return;
+    sound.startBgm(theme);
 
     const targetLaneIndex = currentRound.currentStep;
     const targetSlot = targetLaneIndex + 1;
     const carCollision = get().theme === 'highway' && detectCarCollisionOnLane(targetLaneIndex);
 
-    // Single instant smooth jump straight onto the next lane on tap (zero double-bounce,
-    // zero waiting lag even on Slow 4G!). Server remains authoritative for outcome.
+    // Instant hop on tap with zero artificial delay waiting for touchdown:
+    // - SAFE: barricade drops & car halts behind it immediately on server reply (even mid-hop!)
+    // - BUSTED: crash hits immediately on server reply (mid-jump, never land -> pause -> crash!)
     if (hopTimer) window.clearTimeout(hopTimer);
     set({ busy: true, hopping: true, pendingSlot: targetSlot, error: null });
-    hopTimer = window.setTimeout(() => set({ hopping: false }), 400);
+    hopTimer = window.setTimeout(() => set({ hopping: false }), HOP_DURATION_MS);
 
     try {
       const res = await api.step(currentRound.roundId, carCollision);
       const next = res.round;
 
       if (next.status === 'BUSTED') {
+        if (hopTimer) {
+          window.clearTimeout(hopTimer);
+          hopTimer = null;
+        }
         const isHighway = get().theme === 'highway';
         if (isHighway) {
           sound.playCrash();
@@ -265,6 +275,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           fairness: res.fairness,
           history: res.history,
           busy: false,
+          hopping: false,
           pendingSlot: null,
           banner: {
             kind: 'bust',
@@ -325,10 +336,11 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   cashOut: async () => {
-    const { busy, currentRound } = get();
+    const { busy, currentRound, theme } = get();
     if (busy || !currentRound || currentRound.status !== 'IN_PROGRESS' || currentRound.currentStep === 0) {
       return;
     }
+    sound.startBgm(theme);
     set({ busy: true, error: null });
     try {
       const res = await api.cashOut(currentRound.roundId);

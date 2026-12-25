@@ -1,12 +1,152 @@
+export type BgmTheme = 'dungeon' | 'highway';
+
+const BGM_TRACKS: Record<BgmTheme, { src: string; volume: number }> = {
+  highway: { src: '/audio/bgm-highway.mp3', volume: 0.34 },
+  // Dungeon track has a softer atmospheric intro (-24 dB), so boost slightly to match Highway.
+  dungeon: { src: '/audio/bgm-dungeon.mp3', volume: 0.56 },
+};
+
+const UNLOCK_EVENTS: Array<keyof WindowEventMap> = [
+  'pointerdown',
+  'pointerup',
+  'click',
+  'touchstart',
+  'touchend',
+  'keydown',
+];
+
 /**
- * Lightweight Web Audio synthesizer for crisp arcade sound effects (zero external assets).
+ * Lightweight Web Audio synthesizer for crisp arcade sound effects + per-theme looping BGM.
  */
 class SoundEngine {
   private ctx: AudioContext | null = null;
+  private bgmMap: Partial<Record<BgmTheme, HTMLAudioElement>> = {};
+  private currentTheme: BgmTheme = 'dungeon';
+  private unlockBound = false;
+  private unlockHandler: (() => void) | null = null;
+  private visibilityBound = false;
   private enabled = true;
+  private hasStartedOnce = false;
+
+  private ensureBgm(theme: BgmTheme): HTMLAudioElement | null {
+    if (typeof window === 'undefined') return null;
+    let audio = this.bgmMap[theme];
+    if (!audio) {
+      const cfg = BGM_TRACKS[theme];
+      audio = new Audio(cfg.src);
+      audio.loop = true;
+      audio.preload = 'auto';
+      audio.volume = cfg.volume;
+      audio.setAttribute('playsinline', 'true');
+      audio.addEventListener('ended', () => {
+        if (!this.enabled || this.currentTheme !== theme) return;
+        audio!.currentTime = 0;
+        void audio!.play().catch(() => {});
+      });
+      audio.addEventListener('error', () => {
+        console.warn('[SoundEngine] BGM failed to load:', theme, cfg.src, audio?.error);
+      });
+      audio.load();
+      this.bgmMap[theme] = audio;
+    }
+    return audio;
+  }
+
+  private pauseOtherTracks(activeTheme: BgmTheme) {
+    for (const [key, audio] of Object.entries(this.bgmMap) as Array<[BgmTheme, HTMLAudioElement | undefined]>) {
+      if (key !== activeTheme && audio && !audio.paused) {
+        audio.pause();
+      }
+    }
+  }
+
+  private bindVisibilityListener() {
+    if (this.visibilityBound || typeof document === 'undefined') return;
+    this.visibilityBound = true;
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && this.enabled && this.hasStartedOnce) {
+        this.startBgm(this.currentTheme);
+      }
+    });
+  }
+
+  private bindUnlockListeners() {
+    if (this.unlockBound || typeof window === 'undefined') return;
+    this.unlockBound = true;
+    const unlock = () => {
+      if (!this.enabled) {
+        this.removeUnlockListeners();
+        return;
+      }
+      this.startBgm(this.currentTheme);
+    };
+    this.unlockHandler = unlock;
+    for (const evt of UNLOCK_EVENTS) {
+      window.addEventListener(evt, unlock, { capture: true, passive: true });
+    }
+  }
+
+  private removeUnlockListeners() {
+    if (!this.unlockBound || !this.unlockHandler || typeof window === 'undefined') return;
+    for (const evt of UNLOCK_EVENTS) {
+      window.removeEventListener(evt, this.unlockHandler, { capture: true });
+    }
+    this.unlockBound = false;
+    this.unlockHandler = null;
+  }
+
+  startBgm(theme: BgmTheme = this.currentTheme) {
+    this.currentTheme = theme;
+    this.pauseOtherTracks(theme);
+    this.bindVisibilityListener();
+    if (!this.enabled) return;
+    const bgm = this.ensureBgm(theme);
+    if (!bgm) return;
+    bgm.muted = false;
+    bgm.volume = BGM_TRACKS[theme].volume;
+    if (!bgm.paused) {
+      this.hasStartedOnce = true;
+      this.removeUnlockListeners();
+      return;
+    }
+    const attemptTheme = theme;
+    const playPromise = bgm.play();
+    if (playPromise && typeof playPromise.then === 'function') {
+      playPromise.then(
+        () => {
+          if (this.currentTheme === attemptTheme && this.enabled && !bgm.paused) {
+            this.hasStartedOnce = true;
+            this.removeUnlockListeners();
+          }
+        },
+        (err: unknown) => {
+          const name = err instanceof Error ? err.name : '';
+          if (name === 'AbortError') return;
+          if (name !== 'NotAllowedError') {
+            console.warn('[SoundEngine] BGM play failed:', attemptTheme, err);
+          }
+          // Browser blocked unmuted autoplay until first interaction — keep capture listeners ready.
+          if (this.enabled) {
+            this.bindUnlockListeners();
+          }
+        },
+      );
+    }
+  }
 
   setEnabled(enabled: boolean) {
     this.enabled = enabled;
+    if (!enabled) {
+      this.removeUnlockListeners();
+      for (const audio of Object.values(this.bgmMap)) {
+        if (audio) {
+          audio.muted = true;
+          audio.pause();
+        }
+      }
+      return;
+    }
+    this.startBgm(this.currentTheme);
   }
 
   private getContext(): AudioContext | null {

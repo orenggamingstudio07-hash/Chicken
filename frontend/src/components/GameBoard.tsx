@@ -248,8 +248,8 @@ export function GameBoard() {
     const anchor = el.clientWidth <= 480 ? 0.22 : 0.28;
     const target = Math.max(0, chickenLeftPx - el.clientWidth * anchor);
     const isForwardHop = chickenSlot > prevSlot && prevSlot >= 0 && chickenSlot > 0;
-    const delayMs = isForwardHop ? 400 : 0;
-    const panMs = isForwardHop ? 340 : 260;
+    const delayMs = isForwardHop ? 240 : 0;
+    const panMs = isForwardHop ? 220 : 180;
 
     if (delayMs > 0) {
       scrollDelayRef.current = window.setTimeout(() => {
@@ -359,16 +359,16 @@ export function GameBoard() {
           {/* Crossing Lanes */}
           {multipliers.map((mult, idx) => {
             const laneNumber = idx + 1;
-            const isPastCleared = laneNumber < currentStep;
+            const isPastCleared = isBusted ? laneNumber <= currentStep : laneNumber < currentStep;
             const isCurrentActive = laneNumber === currentStep && (isActive || isCashedOut || isWonEgg);
             const isNext = isActive && idx === currentStep;
             const isBustHere = isBusted && bustLane === idx;
+            const isBarricadedLane = isHighway && (isPastCleared || isCurrentActive) && !isBustHere;
             const isRevealedTrap = Boolean(trapMap?.[idx]);
             const isRevealedSafe = trapMap != null && !trapMap[idx];
             const carVariant = (idx % 5) as 0 | 1 | 2 | 3 | 4;
             const trafficDuration = 2.6 + ((idx * 37) % 5) * 0.45;
             const trafficDelay = -(((idx * 1.37) + 0.4) % trafficDuration);
-            const showParkedBehindBarrier = idx % 2 === 1;
 
             const stateClass = isBustHere
               ? 'lane-bust'
@@ -455,8 +455,8 @@ export function GameBoard() {
                   <>
                     {/* Full-lane clipped traffic road stream */}
                     <div className="highway-traffic-track" aria-hidden="true">
-                      {/* Continuous moving oncoming cars on uncrossed lanes (not busted, not crossed) */}
-                      {!isPastCleared && !isCurrentActive && !isBustHere && (
+                      {/* Continuous moving oncoming cars on uncrossed lanes (not busted, not barricaded) */}
+                      {!isBarricadedLane && !isBustHere && (
                         <div
                           className={`car-runner ${isRevealedTrap ? 'car-runner-trap' : ''}`}
                           style={{
@@ -482,16 +482,16 @@ export function GameBoard() {
                         </>
                       )}
 
-                      {/* Crossed safe lane: oncoming traffic halts safely ABOVE the dropped barricade */}
-                      {(isPastCleared || isCurrentActive) && showParkedBehindBarrier && (
+                      {/* Every barricaded/crossed lane shows the blocked car stopped visibly right behind the barricade */}
+                      {isBarricadedLane && (
                         <div className="car-stopped-behind">
                           <CarSvg variant={carVariant} />
                         </div>
                       )}
                     </div>
 
-                    {/* Dropped 3D yellow/black road barricade on every crossed safe lane! */}
-                    {(isPastCleared || isCurrentActive) && !isBustHere && (
+                    {/* Dropped 3D yellow/black road barricade appears immediately once lane is confirmed safe */}
+                    {isBarricadedLane && (
                       <RoadBarricade />
                     )}
 
