@@ -363,6 +363,7 @@ export function GameBoard() {
             const isCurrentActive = laneNumber === currentStep && (isActive || isCashedOut || isWonEgg);
             const isNext = isActive && idx === currentStep;
             const isBustHere = isBusted && bustLane === idx;
+            const isPendingTarget = isHighway && isActive && pendingSlot === laneNumber && !isBustHere;
             const isBarricadedLane = isHighway && (isPastCleared || isCurrentActive) && !isBustHere;
             const isRevealedTrap = Boolean(trapMap?.[idx]);
             const isRevealedSafe = trapMap != null && !trapMap[idx];
@@ -458,7 +459,7 @@ export function GameBoard() {
                       {/* Continuous moving oncoming cars on uncrossed lanes (not busted, not barricaded) */}
                       {!isBarricadedLane && !isBustHere && (
                         <div
-                          className={`car-runner ${isRevealedTrap ? 'car-runner-trap' : ''}`}
+                          className={`car-runner ${isRevealedTrap ? 'car-runner-trap' : ''} ${isPendingTarget ? 'car-runner-pending' : ''}`}
                           style={{
                             animationDuration: `${trafficDuration.toFixed(2)}s`,
                             animationDelay: `${trafficDelay.toFixed(2)}s`,

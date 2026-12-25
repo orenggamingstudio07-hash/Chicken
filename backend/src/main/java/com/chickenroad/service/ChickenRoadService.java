@@ -10,6 +10,7 @@ import com.chickenroad.operator.ProviderSessionStore;
 import com.chickenroad.persistence.RoundDocument;
 import com.chickenroad.wallet.WalletAdapter;
 import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import org.bson.Document;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -28,6 +29,9 @@ import java.nio.charset.StandardCharsets;
 import java.time.Instant;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Coordinates player sessions, seed pairs, active rounds, history, and wallet calls.
@@ -51,6 +55,42 @@ public class ChickenRoadService {
 
     private final Map<String, PlayerSession> sessions = new ConcurrentHashMap<>();
     private final Map<String, String> revealedServerSeedsByHash = new ConcurrentHashMap<>();
+    private final Set<String> unrevealedServerSeedHashes = ConcurrentHashMap.newKeySet();
+    private final ExecutorService mongoWriter = Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "chicken-road-mongo-writer");
+        t.setDaemon(true);
+        return t;
+    });
+
+    @PreDestroy
+    public void shutdownMongoWriter() {
+        mongoWriter.shutdown();
+        try {
+            mongoWriter.awaitTermination(3, TimeUnit.SECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
+    }
+
+    private void runMongoAsync(String label, Runnable task) {
+        if (mongo == null) return;
+        try {
+            mongoWriter.execute(() -> {
+                try {
+                    task.run();
+                } catch (Exception e) {
+                    log.warn("[ChickenRoadService] Failed async Mongo task {}: {}", label, e.getMessage());
+                }
+            });
+        } catch (Exception e) {
+            // Fallback synchronously only if executor is already shutting down
+            try {
+                task.run();
+            } catch (Exception inner) {
+                log.warn("[ChickenRoadService] Failed fallback Mongo task {}: {}", label, inner.getMessage());
+            }
+        }
+    }
 
     public ChickenRoadService(ChickenRoadProperties properties, WalletAdapter wallet) {
         this.properties = properties;
@@ -248,6 +288,7 @@ public class ChickenRoadService {
             }
 
             // Reveal the old seed so all prior rounds committed to its hash can be verified independently
+            unrevealedServerSeedHashes.remove(session.serverSeedHash);
             revealedServerSeedsByHash.put(session.serverSeedHash, session.serverSeed);
             persistRevealedSeed(session.serverSeedHash, session.serverSeed);
             session.previousServerSeed = session.serverSeed;
@@ -255,6 +296,7 @@ public class ChickenRoadService {
 
             session.serverSeed = ProvablyFairRng.generateServerSeed();
             session.serverSeedHash = ProvablyFairRng.sha256Hex(session.serverSeed);
+            unrevealedServerSeedHashes.add(session.serverSeedHash);
             session.nextNonce = 0;
             persistFairness(playerId, session);
 
@@ -337,73 +379,62 @@ public class ChickenRoadService {
 
     private void persistActiveRound(RoundState r) {
         if (mongo == null) return;
-        try {
-            Document doc = new Document("_id", r.getPlayerId())
-                    .append("roundId", r.getRoundId())
-                    .append("difficulty", r.getDifficulty().name())
-                    .append("betAmount", r.getBetAmount().toPlainString())
-                    .append("serverSeed", r.getServerSeed())
-                    .append("serverSeedHash", r.getServerSeedHash())
-                    .append("clientSeed", r.getClientSeed())
-                    .append("nonce", r.getNonce())
-                    .append("trapMap", r.getTrapMap())
-                    .append("currentStep", r.getCurrentStep())
-                    .append("currentMultiplier", r.getCurrentMultiplier().toPlainString())
-                    .append("startedAt", Date.from(r.getStartedAt()));
-            mongo.save(doc, ACTIVE_ROUNDS_COL);
-        } catch (Exception e) {
-            log.warn("[ChickenRoadService] Failed to persist active round {}: {}", r.getRoundId(), e.getMessage());
-        }
+        Document doc = new Document("_id", r.getPlayerId())
+                .append("roundId", r.getRoundId())
+                .append("difficulty", r.getDifficulty().name())
+                .append("betAmount", r.getBetAmount().toPlainString())
+                .append("serverSeed", r.getServerSeed())
+                .append("serverSeedHash", r.getServerSeedHash())
+                .append("clientSeed", r.getClientSeed())
+                .append("nonce", r.getNonce())
+                .append("trapMap", List.copyOf(r.getTrapMap()))
+                .append("currentStep", r.getCurrentStep())
+                .append("currentMultiplier", r.getCurrentMultiplier().toPlainString())
+                .append("startedAt", Date.from(r.getStartedAt()));
+        String roundId = r.getRoundId();
+        runMongoAsync("persistActiveRound:" + roundId, () -> mongo.save(doc, ACTIVE_ROUNDS_COL));
     }
 
     private void deleteActiveRound(String playerId) {
         if (mongo == null) return;
-        try {
-            mongo.remove(Query.query(Criteria.where("_id").is(playerId)), ACTIVE_ROUNDS_COL);
-        } catch (Exception e) {
-            log.warn("[ChickenRoadService] Failed to delete active round for {}: {}", playerId, e.getMessage());
-        }
+        runMongoAsync("deleteActiveRound:" + playerId,
+                () -> mongo.remove(Query.query(Criteria.where("_id").is(playerId)), ACTIVE_ROUNDS_COL));
     }
 
     private void persistFairness(String playerId, PlayerSession s) {
         if (mongo == null) return;
-        try {
-            Document doc = new Document("_id", playerId)
-                    .append("serverSeed", s.serverSeed)
-                    .append("serverSeedHash", s.serverSeedHash)
-                    .append("clientSeed", s.clientSeed)
-                    .append("nextNonce", s.nextNonce)
-                    .append("previousServerSeed", s.previousServerSeed)
-                    .append("previousServerSeedHash", s.previousServerSeedHash)
-                    .append("updatedAt", new Date());
-            mongo.save(doc, FAIRNESS_COL);
-        } catch (Exception e) {
-            log.warn("[ChickenRoadService] Failed to persist fairness for {}: {}", playerId, e.getMessage());
-        }
+        Document doc = new Document("_id", playerId)
+                .append("serverSeed", s.serverSeed)
+                .append("serverSeedHash", s.serverSeedHash)
+                .append("clientSeed", s.clientSeed)
+                .append("nextNonce", s.nextNonce)
+                .append("previousServerSeed", s.previousServerSeed)
+                .append("previousServerSeedHash", s.previousServerSeedHash)
+                .append("updatedAt", new Date());
+        runMongoAsync("persistFairness:" + playerId, () -> mongo.save(doc, FAIRNESS_COL));
     }
 
     private void persistRevealedSeed(String hash, String seed) {
         if (mongo == null) return;
-        try {
-            mongo.save(new Document("_id", hash).append("serverSeed", seed).append("revealedAt", new Date()),
-                    REVEALED_SEEDS_COL);
-        } catch (Exception e) {
-            log.warn("[ChickenRoadService] Failed to persist revealed seed: {}", e.getMessage());
-        }
+        Document doc = new Document("_id", hash).append("serverSeed", seed).append("revealedAt", new Date());
+        runMongoAsync("persistRevealedSeed", () -> mongo.save(doc, REVEALED_SEEDS_COL));
     }
 
     private String lookupRevealedSeed(String hash) {
         if (hash == null) return null;
         String cached = revealedServerSeedsByHash.get(hash);
         if (cached != null) return cached;
+        if (unrevealedServerSeedHashes.contains(hash)) return null;
         if (mongo != null) {
             try {
                 Document d = mongo.findById(hash, Document.class, REVEALED_SEEDS_COL);
                 if (d != null && d.getString("serverSeed") != null) {
                     String seed = d.getString("serverSeed");
                     revealedServerSeedsByHash.put(hash, seed);
+                    unrevealedServerSeedHashes.remove(hash);
                     return seed;
                 }
+                unrevealedServerSeedHashes.add(hash);
             } catch (Exception e) {
                 log.warn("[ChickenRoadService] Failed to lookup revealed seed: {}", e.getMessage());
             }
@@ -413,28 +444,25 @@ public class ChickenRoadService {
 
     private void persistRound(RoundState round) {
         if (mongo == null) return;
-        try {
-            RoundDocument doc = new RoundDocument();
-            doc.setRoundId(round.getRoundId());
-            doc.setPlayerId(round.getPlayerId());
-            doc.setDifficulty(round.getDifficulty().name());
-            doc.setBetAmount(round.getBetAmount());
-            doc.setStatus(round.getStatus().name());
-            doc.setStepsCleared(round.getCurrentStep());
-            doc.setTotalLanes(round.getDifficulty().getLanes());
-            doc.setMultiplier(round.getStatus() == RoundStatus.BUSTED ? BigDecimal.ZERO.setScale(2) : round.getCurrentMultiplier());
-            doc.setPayout(round.getPayout());
-            doc.setProfit(round.getPayout().subtract(round.getBetAmount()).setScale(2, RoundingMode.HALF_UP));
-            doc.setTrapMap(round.getTrapMap());
-            doc.setServerSeedHash(round.getServerSeedHash());
-            doc.setClientSeed(round.getClientSeed());
-            doc.setNonce(round.getNonce());
-            doc.setStartedAt(round.getStartedAt());
-            doc.setFinishedAt(round.getFinishedAt());
-            mongo.save(doc);
-        } catch (Exception e) {
-            log.warn("[ChickenRoadService] Failed to persist round {}: {}", round.getRoundId(), e.getMessage());
-        }
+        RoundDocument doc = new RoundDocument();
+        doc.setRoundId(round.getRoundId());
+        doc.setPlayerId(round.getPlayerId());
+        doc.setDifficulty(round.getDifficulty().name());
+        doc.setBetAmount(round.getBetAmount());
+        doc.setStatus(round.getStatus().name());
+        doc.setStepsCleared(round.getCurrentStep());
+        doc.setTotalLanes(round.getDifficulty().getLanes());
+        doc.setMultiplier(round.getStatus() == RoundStatus.BUSTED ? BigDecimal.ZERO.setScale(2) : round.getCurrentMultiplier());
+        doc.setPayout(round.getPayout());
+        doc.setProfit(round.getPayout().subtract(round.getBetAmount()).setScale(2, RoundingMode.HALF_UP));
+        doc.setTrapMap(List.copyOf(round.getTrapMap()));
+        doc.setServerSeedHash(round.getServerSeedHash());
+        doc.setClientSeed(round.getClientSeed());
+        doc.setNonce(round.getNonce());
+        doc.setStartedAt(round.getStartedAt());
+        doc.setFinishedAt(round.getFinishedAt());
+        String roundId = doc.getRoundId();
+        runMongoAsync("persistRound:" + roundId, () -> mongo.save(doc));
     }
 
     private PlayerSession getOrCreateSession(String playerId) {
@@ -452,6 +480,7 @@ public class ChickenRoadService {
                         session.previousServerSeed = f.getString("previousServerSeed");
                         session.previousServerSeedHash = f.getString("previousServerSeedHash");
                     } else {
+                        unrevealedServerSeedHashes.add(session.serverSeedHash);
                         persistFairness(id, session);
                     }
 

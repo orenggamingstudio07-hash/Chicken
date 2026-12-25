@@ -93,8 +93,8 @@ export function ChickenSprite({ mood, theme = 'dungeon' }: ChickenSpriteProps) {
         </div>
       )}
 
-      {/* Orbiting dizzy stars on bust */}
-      {isBust && (
+      {/* Orbiting dizzy stars on Highway roadkill only (Dungeon uses real smoke & sparks!) */}
+      {isRoadkill && (
         <svg className="dizzy-stars" viewBox="0 0 110 42" aria-hidden="true">
           <g className="star-orbit-a">
             <path
@@ -117,15 +117,23 @@ export function ChickenSprite({ mood, theme = 'dungeon' }: ChickenSpriteProps) {
         </svg>
       )}
 
-      {/* Thick billowing dark charcoal smoke curls when roasted */}
+      {/* Soft billowing charcoal smoke & heat plume rising off the roasting chicken */}
       {isRoastedLook && (
-        <svg className="roast-smoke" viewBox="0 0 140 96" aria-hidden="true">
-          <circle className="smoke s1" cx="46" cy="70" r="14" fill="#334155" />
-          <circle className="smoke s2" cx="72" cy="64" r="18" fill="#1f2937" />
-          <circle className="smoke s3" cx="96" cy="72" r="13" fill="#475569" />
-          <circle className="smoke s4" cx="58" cy="56" r="15" fill="#64748b" />
-          <circle className="smoke s5" cx="84" cy="58" r="12" fill="#94a3b8" />
-        </svg>
+        <div className="roast-smoke-plume" aria-hidden="true">
+          <span className="smoke-puff sp1" />
+          <span className="smoke-puff sp2" />
+          <span className="smoke-puff sp3" />
+          <span className="smoke-puff sp4" />
+          <span className="smoke-puff sp5" />
+          <span className="smoke-puff sp6" />
+          <span className="smoke-puff sp7" />
+          <span className="smoke-puff sp8" />
+        </div>
+      )}
+
+      {/* Pulsing fiery furnace heat halo wrapping behind the chicken */}
+      {isRoastedLook && (
+        <div className="roast-heat-halo" aria-hidden="true" />
       )}
 
       {/* Preloaded 3D WebP sprite — eager + sync decode for instant zero-flicker swaps */}
@@ -140,34 +148,65 @@ export function ChickenSprite({ mood, theme = 'dungeon' }: ChickenSpriteProps) {
         draggable={false}
       />
 
-      {/* Foreground licking flame tongues wrapping right in front of the chicken's feet! */}
+      {/* Glowing hot ember bed + translucent wrapping flames + popping sizzle sparks */}
       {isRoastedLook && (
-        <svg className="roast-front-flames" viewBox="0 0 160 88" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-          <defs>
-            <linearGradient id="fgFlameOrange" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#dc2626" />
-              <stop offset="55%" stopColor="#f97316" />
-              <stop offset="100%" stopColor="#fde047" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="fgFlameYellow" x1="0" y1="1" x2="0" y2="0">
-              <stop offset="0%" stopColor="#fef9c3" />
-              <stop offset="65%" stopColor="#facc15" />
-              <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <path
-            className="flame-tongue ft-fg-a"
-            d="M14 88 C10 62 24 46 28 24 C36 44 44 36 52 14 C60 40 70 48 80 18 C90 46 98 34 108 10 C114 40 126 48 134 26 C140 50 150 66 146 88 Z"
-            fill="url(#fgFlameOrange)"
-            opacity="0.92"
-          />
-          <path
-            className="flame-tongue ft-fg-b"
-            d="M32 88 C30 68 42 54 48 38 C56 58 66 56 76 34 C86 58 98 54 106 32 C112 56 126 66 128 88 Z"
-            fill="url(#fgFlameYellow)"
-            opacity="0.9"
-          />
-        </svg>
+        <>
+          <div className="roast-ember-bed" aria-hidden="true" />
+          <svg
+            className="roast-front-flames"
+            viewBox="0 0 180 128"
+            preserveAspectRatio="xMidYMax meet"
+            aria-hidden="true"
+          >
+            <defs>
+              <linearGradient id="fgFlameSide" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#b91c1c" stopOpacity="0.95" />
+                <stop offset="42%" stopColor="#ea580c" stopOpacity="0.88" />
+                <stop offset="78%" stopColor="#f59e0b" stopOpacity="0.55" />
+                <stop offset="100%" stopColor="#fef08a" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="fgFlameLow" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#dc2626" stopOpacity="0.95" />
+                <stop offset="48%" stopColor="#f97316" stopOpacity="0.85" />
+                <stop offset="85%" stopColor="#fde047" stopOpacity="0.48" />
+                <stop offset="100%" stopColor="#fef9c3" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="fgFlameCore" x1="0" y1="1" x2="0" y2="0">
+                <stop offset="0%" stopColor="#fefce8" stopOpacity="0.98" />
+                <stop offset="45%" stopColor="#fde047" stopOpacity="0.78" />
+                <stop offset="100%" stopColor="#f97316" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+
+            {/* Left tall flame tongue licking up beside the chicken's wing */}
+            <path
+              className="flame-tongue ft-side-l"
+              d="M6 128 C2 96 14 76 18 52 C24 68 34 54 32 22 C44 50 54 68 58 92 C60 108 58 122 54 128 Z"
+              fill="url(#fgFlameSide)"
+            />
+            {/* Right tall flame tongue licking up beside the chicken's head/chest */}
+            <path
+              className="flame-tongue ft-side-r"
+              d="M126 128 C122 104 132 76 144 44 C146 66 156 54 162 24 C170 58 178 90 174 128 Z"
+              fill="url(#fgFlameSide)"
+            />
+            {/* Low curling flames wrapping gently across the chicken's feet (face & chest stay clear!) */}
+            <path
+              className="flame-tongue ft-fg-a"
+              d="M16 128 C14 104 28 86 38 74 C46 92 56 80 66 66 C74 86 84 96 92 72 C102 92 114 82 122 64 C134 86 150 96 164 128 Z"
+              fill="url(#fgFlameLow)"
+            />
+            {/* Bright white-yellow sizzling furnace tongues at base */}
+            <path
+              className="flame-tongue ft-fg-b"
+              d="M36 128 C38 110 50 98 58 84 C68 104 78 94 90 80 C100 98 110 104 120 88 C132 104 142 114 144 128 Z"
+              fill="url(#fgFlameCore)"
+            />
+          </svg>
+          <div className="roast-sparks" aria-hidden="true">
+            <i /><i /><i /><i /><i /><i /><i /><i /><i /><i />
+          </div>
+        </>
       )}
     </div>
   );
