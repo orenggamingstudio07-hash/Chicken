@@ -108,6 +108,77 @@ function celebrate(big: boolean) {
   });
 }
 
+function loseEffect(isHighway: boolean, bustLane?: number | null) {
+  // Erupt directly from the busted lane on screen so the loss burst feels connected to the action
+  let originX = 0.5;
+  let originY = 0.56;
+  if (typeof window !== 'undefined' && bustLane != null) {
+    const laneEl = document.querySelector<HTMLElement>(`[data-lane-index="${bustLane}"]`);
+    if (laneEl) {
+      const rect = laneEl.getBoundingClientRect();
+      if (rect.width > 0 && window.innerWidth > 0 && window.innerHeight > 0) {
+        originX = Math.max(0.08, Math.min(0.92, (rect.left + rect.width / 2) / window.innerWidth));
+        originY = Math.max(0.25, Math.min(0.78, (rect.top + rect.height * 0.68) / window.innerHeight));
+      }
+    }
+  }
+
+  if (isHighway) {
+    // Crash debris + white feathers + red splash burst from impact point
+    confetti({
+      particleCount: 55,
+      spread: 110,
+      startVelocity: 40,
+      gravity: 1.25,
+      decay: 0.91,
+      scalar: 0.95,
+      ticks: 105,
+      origin: { x: originX, y: originY },
+      colors: ['#dc2626', '#ef4444', '#f8fafc', '#facc15', '#334155'],
+      shapes: ['circle', 'square'],
+    });
+    confetti({
+      particleCount: 28,
+      spread: 75,
+      startVelocity: 28,
+      gravity: 0.95,
+      drift: 0.4,
+      scalar: 1.1,
+      ticks: 120,
+      origin: { x: originX, y: originY - 0.04 },
+      colors: ['#ffffff', '#fee2e2', '#b91c1c'],
+      shapes: ['circle'],
+    });
+  } else {
+    // Dungeon fiery embers + rising charred ash + smoke flecks
+    confetti({
+      particleCount: 65,
+      angle: 90,
+      spread: 85,
+      startVelocity: 44,
+      gravity: 1.05,
+      decay: 0.92,
+      scalar: 0.9,
+      ticks: 120,
+      origin: { x: originX, y: originY },
+      colors: ['#ef4444', '#f97316', '#facc15', '#475569', '#1f2937'],
+      shapes: ['circle', 'square'],
+    });
+    confetti({
+      particleCount: 30,
+      angle: 90,
+      spread: 130,
+      startVelocity: 26,
+      gravity: 0.65,
+      ticks: 135,
+      scalar: 0.72,
+      origin: { x: originX, y: originY - 0.05 },
+      colors: ['#fef08a', '#fb923c', '#334155'],
+      shapes: ['circle'],
+    });
+  }
+}
+
 export const useGameStore = create<GameStore>((set, get) => ({
   config: null,
   theme: loadSavedTheme(),
@@ -269,6 +340,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
         } else {
           sound.playBust();
         }
+        loseEffect(isHighway, next.bustLane);
         set({
           balance: res.balance,
           currentRound: next,
@@ -286,7 +358,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           },
         });
       } else if (next.status === 'WON_EGG') {
-        sound.playGoldenEgg();
+        sound.playGoldenEgg(get().theme);
         celebrate(true);
         set({
           balance: res.balance,
@@ -344,7 +416,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
     set({ busy: true, error: null });
     try {
       const res = await api.cashOut(currentRound.roundId);
-      sound.playCashOut();
+      sound.playCashOut(get().theme);
       celebrate(false);
       set({
         balance: res.balance,

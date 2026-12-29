@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
-  Activity,
   BarChart3,
   Building2,
   Gamepad2,
@@ -14,12 +13,11 @@ import {
   X,
 } from 'lucide-react';
 import { adminApi, computePresetRange, getSavedAdminKey, saveAdminKey } from './api';
-import { LiveGamesPage, PlayersPage } from './components/LiveAndPlayers';
+import { PlayersPage } from './components/LiveAndPlayers';
 import { OperatorsPage, SettingsPage, WalletPage } from './components/OperatorsAndWallet';
 import { OverviewPage } from './components/OverviewPage';
 import { RoundsPage } from './components/RoundsPage';
 import type {
-  ActiveRoundsResponse,
   AdminHealth,
   AdminPage,
   DatePreset,
@@ -35,12 +33,44 @@ import type {
 const PAGE_TITLES: Record<AdminPage, string> = {
   overview: 'Profit & Loss Dashboard',
   rounds: 'Round History & Ledger',
-  live: 'Live Active Games',
   players: 'Players & P&L',
   operators: 'B2B Operators',
   wallet: 'Wallet & Retry Outbox',
   settings: 'Game Risk & Settings',
 };
+
+function AdminBrandLogo({ size = 'sidebar' }: { size?: 'sidebar' | 'login' }) {
+  return (
+    <div className={`brand-logo brand-logo-${size}`} aria-label="Chicken Road">
+      <span className="logo-word">CHICKEN</span>
+      <span className="logo-road-group">
+        <span className="logo-word logo-gold">R</span>
+        <svg className="logo-egg" viewBox="0 0 28 34" aria-hidden="true">
+          <path
+            d="M14 2 C7.2 2 2.5 12.2 2.5 20.6 C2.5 27.6 7.4 32 14 32 C20.6 32 25.5 27.6 25.5 20.6 C25.5 12.2 20.8 2 14 2 Z"
+            fill="#facc15"
+            stroke="#451a03"
+            strokeWidth="2.8"
+          />
+          <path
+            d="M19.8 10 C22.5 14.5 23.2 19 22.8 22.5 C22.2 27.4 18.2 30.2 12.8 30.2 C10.6 30.2 8.7 29.7 7.2 28.8 C9.4 29.2 11.8 29 14.2 28 C18.8 26 21.4 21.6 21.4 16.2 C21.4 13.9 20.8 11.7 19.8 10 Z"
+            fill="#eab308"
+          />
+          <ellipse
+            cx="9.6"
+            cy="13"
+            rx="2.6"
+            ry="4.8"
+            fill="#fef9c3"
+            transform="rotate(-18 9.6 13)"
+          />
+          <circle cx="15.8" cy="8.5" r="1.4" fill="#fef9c3" />
+        </svg>
+        <span className="logo-word logo-gold">AD</span>
+      </span>
+    </div>
+  );
+}
 
 export function App() {
   const [adminKey, setAdminKey] = useState<string>(() => getSavedAdminKey());
@@ -49,7 +79,6 @@ export function App() {
   const [health, setHealth] = useState<AdminHealth | null>(null);
   const [page, setPage] = useState<AdminPage>('overview');
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [autoRefresh, setAutoRefresh] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
@@ -68,7 +97,6 @@ export function App() {
   // Data slices
   const [overview, setOverview] = useState<OverviewResponse | null>(null);
   const [roundsData, setRoundsData] = useState<RoundsPageResponse | null>(null);
-  const [activeData, setActiveData] = useState<ActiveRoundsResponse | null>(null);
   const [players, setPlayers] = useState<PlayerSummary[]>([]);
   const [operators, setOperators] = useState<OperatorItem[]>([]);
   const [outbox, setOutbox] = useState<OutboxItem[]>([]);
@@ -143,9 +171,6 @@ export function App() {
             size: 25,
           });
           setRoundsData(res);
-        } else if (page === 'live') {
-          const res = await adminApi.activeRounds(adminKey);
-          setActiveData(res);
         } else if (page === 'players') {
           const res = await adminApi.players(adminKey, playerSearch);
           setPlayers(res);
@@ -190,12 +215,11 @@ export function App() {
   }, [loadPageData]);
 
   useEffect(() => {
-    if (!adminKey || !health || !autoRefresh) return;
-    if (page !== 'overview' && page !== 'live' && page !== 'wallet') return;
-    const ms = page === 'live' ? 5000 : 10000;
-    const id = window.setInterval(() => void loadPageData(true), ms);
+    if (!adminKey || !health) return;
+    if (page !== 'overview' && page !== 'wallet') return;
+    const id = window.setInterval(() => void loadPageData(true), 10000);
     return () => window.clearInterval(id);
-  }, [adminKey, health, autoRefresh, page, loadPageData]);
+  }, [adminKey, health, page, loadPageData]);
 
   const logout = () => {
     saveAdminKey('');
@@ -219,8 +243,8 @@ export function App() {
               <ShieldCheck size={22} />
             </div>
             <div>
-              <h1>Chicken Road Admin</h1>
-              <p>Profit &amp; Loss · Players · Operators · Risk</p>
+              <AdminBrandLogo size="login" />
+              <p>Admin Console · Profit &amp; Loss · Players · Risk</p>
             </div>
           </div>
 
@@ -253,13 +277,11 @@ export function App() {
   }
 
   const currency = overview?.kpis.currency ?? health.currency ?? 'INR';
-  const liveCount = activeData?.count ?? overview?.kpis.activeRounds ?? 0;
   const pendingOutbox = overview?.kpis.pendingOutbox ?? outbox.filter((o) => !o.done).length;
 
   const navItems: Array<{ id: AdminPage; label: string; icon: React.ReactNode; badge?: number; warn?: boolean }> = [
     { id: 'overview', label: 'Profit & Loss', icon: <BarChart3 size={17} /> },
     { id: 'rounds', label: 'Round Ledger', icon: <Gamepad2 size={17} /> },
-    { id: 'live', label: 'Live Games', icon: <Activity size={17} />, badge: liveCount > 0 ? liveCount : undefined },
     { id: 'players', label: 'Players', icon: <Users size={17} /> },
     { id: 'operators', label: 'Operators (B2B)', icon: <Building2 size={17} /> },
     { id: 'wallet', label: 'Wallet & Outbox', icon: <Wallet size={17} />, badge: pendingOutbox > 0 ? pendingOutbox : undefined, warn: true },
@@ -280,9 +302,9 @@ export function App() {
           <div className="brand-mark">
             <ShieldCheck size={19} />
           </div>
-          <div>
-            <strong>Chicken Road</strong>
-            <span>Admin Console</span>
+          <div className="sidebar-brand-text">
+            <AdminBrandLogo size="sidebar" />
+            <span className="brand-sub">Admin Console</span>
           </div>
         </div>
 
@@ -329,15 +351,6 @@ export function App() {
           </div>
 
           <div className="topbar-actions">
-            <button
-              type="button"
-              className={`btn btn-sm ${autoRefresh ? 'btn-green' : ''}`}
-              onClick={() => setAutoRefresh((v) => !v)}
-              title="Toggle automatic refresh"
-            >
-              <Activity size={13} />
-              <span className="hide-mobile">{autoRefresh ? 'Live Sync ON' : 'Live Sync OFF'}</span>
-            </button>
             <button
               type="button"
               className="btn btn-sm"
@@ -412,8 +425,6 @@ export function App() {
               }
             />
           )}
-
-          {page === 'live' && <LiveGamesPage data={activeData} currency={currency} />}
 
           {page === 'players' && (
             <PlayersPage

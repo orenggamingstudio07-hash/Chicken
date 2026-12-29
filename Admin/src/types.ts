@@ -1,7 +1,6 @@
 export type AdminPage =
   | 'overview'
   | 'rounds'
-  | 'live'
   | 'players'
   | 'operators'
   | 'wallet'

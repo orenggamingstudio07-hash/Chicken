@@ -325,6 +325,9 @@ export function GameBoard() {
         </div>
       )}
 
+      {/* Brief red impact flash across the board on loss (mirrors win confetti drama) */}
+      {isBusted && <div className="bust-flash-overlay" aria-hidden="true" />}
+
       <div
         className="board-scroller"
         ref={scrollerRef}

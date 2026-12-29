@@ -96,6 +96,65 @@ select {
   gap: 12px;
 }
 
+.brand-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  user-select: none;
+  white-space: nowrap;
+}
+
+.brand-logo-login {
+  font-size: 1.42rem;
+}
+
+.brand-logo-sidebar {
+  font-size: 1.12rem;
+  gap: 4px;
+}
+
+.logo-road-group {
+  display: inline-flex;
+  align-items: center;
+}
+
+.logo-word {
+  color: #0f172a;
+  text-shadow: 0 2px 0 #cbd5e1;
+}
+
+.logo-word.logo-gold {
+  color: #facc15;
+  text-shadow:
+    -1.4px -1.4px 0 #451a03,
+     1.4px -1.4px 0 #451a03,
+    -1.4px  1.4px 0 #451a03,
+     1.4px  1.4px 0 #451a03,
+     0px    2.5px 0 #78350f;
+}
+
+.logo-egg {
+  display: inline-block;
+  margin: 0 1px;
+  transform: translateY(-1px);
+  flex-shrink: 0;
+  filter: drop-shadow(0 2px 0 #451a03);
+}
+
+.brand-logo-login .logo-egg {
+  width: 20px;
+  height: 25px;
+}
+
+.brand-logo-sidebar .logo-egg {
+  width: 16px;
+  height: 20px;
+}
+
 .brand-mark {
   width: 40px;
   height: 40px;
@@ -175,22 +234,18 @@ select {
   height: 34px;
 }
 
-.sidebar-brand strong {
-  display: block;
-  font-family: var(--font-display);
-  font-size: 1.05rem;
-  line-height: 1.1;
-  color: var(--text);
+.sidebar-brand-text {
+  min-width: 0;
 }
 
-.sidebar-brand span {
+.sidebar-brand .brand-sub {
   display: block;
-  font-size: 0.7rem;
+  font-size: 0.68rem;
   font-weight: 700;
   color: var(--muted);
-  letter-spacing: 0.05em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
-  margin-top: 2px;
+  margin-top: 4px;
 }
 
 .sidebar-nav {
