@@ -17,16 +17,10 @@ export interface VerifyPrefill {
   difficulty: DifficultyId;
 }
 
-export type GameTheme = 'dungeon' | 'highway';
-
-const THEME_KEY = 'chicken_road_theme';
+export type GameTheme = 'highway';
 
 function loadSavedTheme(): GameTheme {
-  try {
-    return localStorage.getItem(THEME_KEY) === 'highway' ? 'highway' : 'dungeon';
-  } catch {
-    return 'dungeon';
-  }
+  return 'highway';
 }
 
 interface GameStore {
@@ -263,13 +257,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
   },
 
   setTheme: (theme: GameTheme) => {
-    sound.playClick();
     sound.startBgm(theme);
-    try {
-      localStorage.setItem(THEME_KEY, theme);
-    } catch {
-      // ignore storage errors
-    }
     set({ theme });
   },
 
@@ -316,7 +304,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
 
     const targetLaneIndex = currentRound.currentStep;
     const targetSlot = targetLaneIndex + 1;
-    const carCollision = get().theme === 'highway' && detectCarCollisionOnLane(targetLaneIndex);
+    const carCollision = detectCarCollisionOnLane(targetLaneIndex);
 
     // Instant hop on tap with zero artificial delay waiting for touchdown:
     // - SAFE: barricade drops & car halts behind it immediately on server reply (even mid-hop!)
@@ -334,7 +322,7 @@ export const useGameStore = create<GameStore>((set, get) => ({
           window.clearTimeout(hopTimer);
           hopTimer = null;
         }
-        const isHighway = get().theme === 'highway';
+        const isHighway = true;
         if (isHighway) {
           sound.playCrash();
         } else {

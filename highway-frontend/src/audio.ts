@@ -1,9 +1,7 @@
-export type BgmTheme = 'dungeon' | 'highway';
+export type BgmTheme = 'highway';
 
 const BGM_TRACKS: Record<BgmTheme, { src: string; volume: number }> = {
   highway: { src: '/audio/bgm-highway.mp3', volume: 0.34 },
-  // Dungeon track has a softer atmospheric intro (-24 dB), so boost slightly to match Highway.
-  dungeon: { src: '/audio/bgm-dungeon.mp3', volume: 0.56 },
 };
 
 const UNLOCK_EVENTS: Array<keyof WindowEventMap> = [
@@ -21,7 +19,7 @@ const UNLOCK_EVENTS: Array<keyof WindowEventMap> = [
 class SoundEngine {
   private ctx: AudioContext | null = null;
   private bgmMap: Partial<Record<BgmTheme, HTMLAudioElement>> = {};
-  private currentTheme: BgmTheme = 'dungeon';
+  private currentTheme: BgmTheme = 'highway';
   private unlockBound = false;
   private unlockHandler: (() => void) | null = null;
   private visibilityBound = false;
@@ -327,7 +325,7 @@ class SoundEngine {
     osc2.stop(start + dur + 0.02);
   }
 
-  playCashOut(theme: BgmTheme = this.currentTheme) {
+  playCashOut(_theme: BgmTheme = this.currentTheme) {
     const ctx = this.getContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -335,101 +333,52 @@ class SoundEngine {
     this.duckBgm(1550, 0.25);
     const master = this.createLimiter(ctx, now);
 
-    if (theme === 'highway') {
-      // Highway: Crisp cash-register "CHA-CHING!" + upbeat arcade chord + happy chicken cluck + coin cascade
-      this.emitFanfareNote(ctx, master, 1567.98, now, 0.14, 0.16, 'sine', 6000);
-      this.emitFanfareNote(ctx, master, 2093.0, now + 0.055, 0.42, 0.2, 'triangle', 6500);
-      this.emitFanfareNote(ctx, master, 2637.02, now + 0.055, 0.36, 0.12, 'sine', 7000);
+    // Highway: Crisp cash-register "CHA-CHING!" + upbeat arcade chord + happy chicken cluck + coin cascade
+    this.emitFanfareNote(ctx, master, 1567.98, now, 0.14, 0.16, 'sine', 6000);
+    this.emitFanfareNote(ctx, master, 2093.0, now + 0.055, 0.42, 0.2, 'triangle', 6500);
+    this.emitFanfareNote(ctx, master, 2637.02, now + 0.055, 0.36, 0.12, 'sine', 7000);
 
-      // Bouncy arcade victory arpeggio
-      [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
-        this.emitFanfareNote(ctx, master, freq, now + 0.08 + idx * 0.06, 0.32, 0.18, 'triangle', 4600);
-      });
+    // Bouncy arcade victory arpeggio
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+      this.emitFanfareNote(ctx, master, freq, now + 0.08 + idx * 0.06, 0.32, 0.18, 'triangle', 4600);
+    });
 
-      // Joyful upbeat chicken victory chirp ("buck-WHEEE!")
-      this.emitSquawk(ctx, master, now, {
-        start: 0.12,
-        dur: 0.11,
-        fStart: 560,
-        fPeak: 820,
-        fEnd: 690,
-        f1: 1180,
-        f2: 2450,
-        tremoloHz: 24,
-        tremoloDepth: 0.12,
-        wobbleHz: 14,
-        wobbleDepth: 18,
-        rasp: 0.08,
-        vol: 0.32,
-      });
-      this.emitSquawk(ctx, master, now, {
-        start: 0.25,
-        dur: 0.22,
-        fStart: 690,
-        fPeak: 1180,
-        fEnd: 1020,
-        f1: 1320,
-        f2: 2780,
-        tremoloHz: 18,
-        tremoloDepth: 0.1,
-        wobbleHz: 12,
-        wobbleDepth: 22,
-        rasp: 0.06,
-        vol: 0.34,
-      });
+    // Joyful upbeat chicken victory chirp ("buck-WHEEE!")
+    this.emitSquawk(ctx, master, now, {
+      start: 0.12,
+      dur: 0.11,
+      fStart: 560,
+      fPeak: 820,
+      fEnd: 690,
+      f1: 1180,
+      f2: 2450,
+      tremoloHz: 24,
+      tremoloDepth: 0.12,
+      wobbleHz: 14,
+      wobbleDepth: 18,
+      rasp: 0.08,
+      vol: 0.32,
+    });
+    this.emitSquawk(ctx, master, now, {
+      start: 0.25,
+      dur: 0.22,
+      fStart: 690,
+      fPeak: 1180,
+      fEnd: 1020,
+      f1: 1320,
+      f2: 2780,
+      tremoloHz: 18,
+      tremoloDepth: 0.1,
+      wobbleHz: 12,
+      wobbleDepth: 22,
+      rasp: 0.06,
+      vol: 0.34,
+    });
 
-      this.emitCoinCascade(ctx, master, now, 0.18, 9, 1850, 0.095);
-    } else {
-      // Dungeon: Heroic golden treasure fanfare + proud chicken victory cluck + gold coin shower
-      const notes = [
-        { freq: 392.0, t: 0.0, dur: 0.24, vol: 0.18 },
-        { freq: 523.25, t: 0.075, dur: 0.28, vol: 0.2 },
-        { freq: 659.25, t: 0.15, dur: 0.32, vol: 0.22 },
-        { freq: 783.99, t: 0.23, dur: 0.42, vol: 0.22 },
-        { freq: 1046.5, t: 0.31, dur: 0.62, vol: 0.24 },
-      ];
-      for (const n of notes) {
-        this.emitFanfareNote(ctx, master, n.freq, now + n.t, n.dur, n.vol, 'sawtooth', 2600);
-        this.emitFanfareNote(ctx, master, n.freq * 0.5, now + n.t, n.dur, n.vol * 0.4, 'triangle', 1600);
-      }
-
-      // Proud joyful chicken victory cluck ("buck-BAWK!")
-      this.emitSquawk(ctx, master, now, {
-        start: 0.14,
-        dur: 0.11,
-        fStart: 500,
-        fPeak: 740,
-        fEnd: 620,
-        f1: 1080,
-        f2: 2250,
-        tremoloHz: 22,
-        tremoloDepth: 0.12,
-        wobbleHz: 14,
-        wobbleDepth: 16,
-        rasp: 0.09,
-        vol: 0.3,
-      });
-      this.emitSquawk(ctx, master, now, {
-        start: 0.28,
-        dur: 0.24,
-        fStart: 620,
-        fPeak: 1060,
-        fEnd: 880,
-        f1: 1240,
-        f2: 2560,
-        tremoloHz: 16,
-        tremoloDepth: 0.1,
-        wobbleHz: 11,
-        wobbleDepth: 20,
-        rasp: 0.07,
-        vol: 0.34,
-      });
-
-      this.emitCoinCascade(ctx, master, now, 0.28, 10, 1650, 0.09);
-    }
+    this.emitCoinCascade(ctx, master, now, 0.18, 9, 1850, 0.095);
   }
 
-  playGoldenEgg(theme: BgmTheme = this.currentTheme) {
+  playGoldenEgg(_theme: BgmTheme = this.currentTheme) {
     const ctx = this.getContext();
     if (!ctx) return;
     const now = ctx.currentTime;
@@ -439,8 +388,8 @@ class SoundEngine {
 
     // Grand royal jackpot fanfare
     const chord = [523.25, 659.25, 783.99, 1046.5, 1318.51, 1567.98];
-    const leadType: OscillatorType = theme === 'dungeon' ? 'sawtooth' : 'triangle';
-    const cutoff = theme === 'dungeon' ? 2800 : 5400;
+    const leadType: OscillatorType = 'triangle';
+    const cutoff = 5400;
     chord.forEach((freq, idx) => {
       const t = now + idx * 0.075;
       this.emitFanfareNote(ctx, master, freq, t, 0.72, 0.22, leadType, cutoff);

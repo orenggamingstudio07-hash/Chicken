@@ -1,10 +1,12 @@
 .env
 *.env.local
 backend/target/
-frontend/node_modules/
-frontend/dist/
+roastfrontend/node_modules/
+roastfrontend/dist/
 Admin/node_modules/
 Admin/dist/
 railway-frontend/node_modules/
 railway-frontend/dist/
+highway-frontend/node_modules/
+highway-frontend/dist/
 *.log

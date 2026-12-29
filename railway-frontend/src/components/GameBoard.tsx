@@ -7,14 +7,15 @@ import { RailwayBarrier, TrainSvg } from './TrainSvg';
 function useBoardMetrics() {
   const getMetrics = () => {
     const w = typeof window !== 'undefined' ? window.innerWidth : 1280;
-    if (w <= 380) {
-      return { laneWidth: 74, startWidth: 82, finishWidth: 120 };
-    }
     if (w <= 480) {
-      return { laneWidth: 90, startWidth: 88, finishWidth: 132 };
+      // Show 3 balanced tracks with a subtle peek of the next track for scrolling
+      const laneWidth = Math.max(96, Math.min(136, Math.floor(w / 3.4)));
+      const startWidth = Math.max(78, Math.round(laneWidth * 0.78));
+      const finishWidth = Math.max(120, Math.round(laneWidth * 1.15));
+      return { laneWidth, startWidth, finishWidth };
     }
     if (w <= 768) {
-      return { laneWidth: 126, startWidth: 122, finishWidth: 168 };
+      return { laneWidth: 140, startWidth: 128, finishWidth: 176 };
     }
     return { laneWidth: 168, startWidth: 168, finishWidth: 224 };
   };

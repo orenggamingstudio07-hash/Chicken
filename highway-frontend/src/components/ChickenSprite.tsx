@@ -1,13 +1,12 @@
 interface ChickenSpriteProps {
   mood: 'idle' | 'hopping' | 'win' | 'roasted';
-  theme?: 'dungeon' | 'highway';
+  theme?: 'highway';
 }
 
 const SPRITES = {
   idle: '/chicken/idle.webp',
   hop: '/chicken/hop.webp',
   win: '/chicken/win.webp',
-  roast: '/chicken/roast.webp',
 } as const;
 
 // Warm browser image cache immediately at module load for 0ms state swaps
@@ -23,20 +22,14 @@ if (typeof window !== 'undefined') {
  * Photorealistic 3D studio-rendered chicken sprites (compact transparent WebP, ~57 KB total)
  * matching the Highway 3D vehicles & Dungeon forge theme with instant 0ms mood switching.
  */
-export function ChickenSprite({ mood, theme = 'dungeon' }: ChickenSpriteProps) {
+export function ChickenSprite({ mood, theme = 'highway' }: ChickenSpriteProps) {
   const isBust = mood === 'roasted';
-  const isRoastedLook = isBust && theme === 'dungeon';
+  const isRoastedLook = false;
   const isRoadkill = isBust && theme === 'highway';
   const isWin = mood === 'win';
   const isHop = mood === 'hopping';
 
-  const spriteSrc = isRoastedLook
-    ? SPRITES.roast
-    : isWin
-      ? SPRITES.win
-      : isHop
-        ? SPRITES.hop
-        : SPRITES.idle;
+  const spriteSrc = isWin ? SPRITES.win : isHop ? SPRITES.hop : SPRITES.idle;
 
   return (
     <div

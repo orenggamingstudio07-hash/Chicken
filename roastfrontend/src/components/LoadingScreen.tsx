@@ -4,8 +4,8 @@ interface LoadingScreenProps {
   theme: GameTheme;
 }
 
-export function LoadingScreen({ theme }: LoadingScreenProps) {
-  const isHighway = theme === 'highway';
+export function LoadingScreen({ theme: _theme }: LoadingScreenProps) {
+  const isHighway = false;
 
   return (
     <div

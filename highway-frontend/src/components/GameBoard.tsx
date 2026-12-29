@@ -151,7 +151,7 @@ export function GameBoard() {
   const edgeRafRef = useRef<number | null>(null);
   const prevSlotRef = useRef<number>(0);
 
-  const isHighway = theme === 'highway';
+  const isHighway = true;
   const activeDiff = config?.difficulties.find(
     (d) => d.id === (currentRound?.difficulty ?? selectedDifficulty),
   );

@@ -1,7 +1,5 @@
 import { useEffect, useState } from 'react';
 import {
-  Car,
-  Flame,
   History,
   Info,
   LogOut,
@@ -25,7 +23,6 @@ export function App() {
     init,
     loading,
     theme,
-    setTheme,
     balance,
     operatorId,
     displayName,
@@ -117,7 +114,7 @@ export function App() {
               </svg>
               <span className="logo-word logo-gold">AD</span>
             </span>
-            {theme === 'highway' && <span className="logo-badge-2">2</span>}
+            <span className="logo-badge-2">2</span>
           </div>
 
           {/* Mobile-only right group: wallet + hamburger on ONE clean upper row */}
@@ -160,29 +157,6 @@ export function App() {
 
         {/* Controls group (Row 2 on phone, inline right on desktop) */}
         <div className="header-controls">
-          <div className="theme-switch" role="group" aria-label="Game theme">
-            <button
-              type="button"
-              className={theme === 'dungeon' ? 'ts-active ts-dungeon' : ''}
-              onClick={() => setTheme('dungeon')}
-              title="Classic Dungeon theme"
-              aria-label="Dungeon theme"
-            >
-              <Flame size={14} />
-              <span className="ts-label">Dungeon</span>
-            </button>
-            <button
-              type="button"
-              className={theme === 'highway' ? 'ts-active ts-highway' : ''}
-              onClick={() => setTheme('highway')}
-              title="Highway Traffic theme"
-              aria-label="Highway theme"
-            >
-              <Car size={14} />
-              <span className="ts-label">Highway</span>
-            </button>
-          </div>
-
           <div className="wallet-pill wallet-desktop-slot">
             <span className="wallet-coin-dot" aria-hidden="true">₹</span>
             {displayName && <span className="player-tag">{displayName}</span>}
@@ -338,27 +312,6 @@ export function App() {
           <LoadingScreen theme={theme} />
         ) : (
           <>
-            {/* Mobile-only floating variant toggle outside navbar on right side */}
-            <div className="theme-switch mobile-theme-float" role="group" aria-label="Game theme">
-              <button
-                type="button"
-                className={theme === 'dungeon' ? 'ts-active ts-dungeon' : ''}
-                onClick={() => setTheme('dungeon')}
-                title="Classic Dungeon theme"
-                aria-label="Dungeon theme"
-              >
-                <Flame size={14} />
-              </button>
-              <button
-                type="button"
-                className={theme === 'highway' ? 'ts-active ts-highway' : ''}
-                onClick={() => setTheme('highway')}
-                title="Highway Traffic theme"
-                aria-label="Highway theme"
-              >
-                <Car size={14} />
-              </button>
-            </div>
             <GameBoard />
             <ControlDeck />
           </>
