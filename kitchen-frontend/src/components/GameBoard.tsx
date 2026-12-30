@@ -169,10 +169,14 @@ function formatMult(val: number): string {
 
 const CHEF_STATIONS = [
   { src: '/kitchen/chef-master.png', alt: 'Master Chef' },
+  { src: '/kitchen/chef-white.png', alt: 'Summer Dress Cook' },
+  { src: '/kitchen/chef-striped.png', alt: 'Striped Apron Cook' },
+  { src: '/kitchen/chef-floral.png', alt: 'Floral Dress Baker' },
   { src: '/kitchen/chef-casual.png', alt: 'Home Cook' },
-  { src: '/kitchen/chef-tandoori.png', alt: 'Tandoori Chef' },
   { src: '/kitchen/chef-pink.png', alt: 'Bakery Cook' },
+  { src: '/kitchen/chef-olive.png', alt: 'Tomato Sprinkle Cook' },
   { src: '/kitchen/chef-cook.png', alt: 'Line Cook' },
+  { src: '/kitchen/chef-tandoori.png', alt: 'Tandoori Chef' },
 ] as const;
 
 if (typeof window !== 'undefined') {

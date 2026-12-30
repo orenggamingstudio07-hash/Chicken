@@ -11,4 +11,6 @@ highway-frontend/node_modules/
 highway-frontend/dist/
 kitchen-frontend/node_modules/
 kitchen-frontend/dist/
+runway-frontend/node_modules/
+runway-frontend/dist/
 *.log

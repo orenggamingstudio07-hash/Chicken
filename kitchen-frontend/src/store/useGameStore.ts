@@ -77,32 +77,49 @@ function celebrate(big: boolean) {
   });
 }
 
+let cachedLoseShapes: confetti.Shape[] | null = null;
+
+function getLoseShapes(): confetti.Shape[] {
+  if (cachedLoseShapes) return cachedLoseShapes;
+  const shapeFromText = (confetti as unknown as {
+    shapeFromText?: (opts: { text: string; scalar?: number }) => confetti.Shape;
+  }).shapeFromText;
+
+  if (typeof shapeFromText === 'function') {
+    const icons = ['🔥', '🍗', '😭', '💀', '💔', '💨', '❌'];
+    cachedLoseShapes = icons.map((text) => shapeFromText({ text, scalar: 2.2 }));
+    return cachedLoseShapes;
+  }
+  return ['circle'];
+}
+
 function tandoorBurst(bustLane?: number | null) {
   let originX = 0.5;
-  let originY = 0.56;
+  let originY = 0.54;
   if (typeof window !== 'undefined' && bustLane != null) {
     const laneEl = document.querySelector<HTMLElement>(`[data-lane-index="${bustLane}"]`);
     if (laneEl) {
       const rect = laneEl.getBoundingClientRect();
       if (rect.width > 0 && window.innerWidth > 0 && window.innerHeight > 0) {
         originX = Math.max(0.08, Math.min(0.92, (rect.left + rect.width / 2) / window.innerWidth));
-        originY = Math.max(0.25, Math.min(0.78, (rect.top + rect.height * 0.68) / window.innerHeight));
+        originY = Math.max(0.25, Math.min(0.75, (rect.top + rect.height * 0.62) / window.innerHeight));
       }
     }
   }
 
+  const shapes = getLoseShapes();
   confetti({
-    particleCount: 68,
+    particleCount: 28,
     angle: 90,
-    spread: 88,
-    startVelocity: 45,
-    gravity: 1.0,
+    spread: 110,
+    startVelocity: 40,
+    gravity: 1.3,
     decay: 0.92,
-    scalar: 0.92,
-    ticks: 120,
+    scalar: 2.1,
+    ticks: 130,
+    flat: true,
     origin: { x: originX, y: originY },
-    colors: ['#ef4444', '#f97316', '#facc15', '#fbbf24', '#334155'],
-    shapes: ['circle', 'square'],
+    shapes,
   });
 }
 
